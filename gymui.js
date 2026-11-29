@@ -117,17 +117,17 @@ function viewRunner(p){
   ${ssBox}
   <div class="row" style="gap:6px"><button class="btn sm" data-a="ficha" data-id="${ex.id}">${ic("info",'width="16"')} Técnica y porqué</button><button class="btn sm" data-a="swapOpen" data-i="${d.cur}">${ic("swap",'width="16"')} Cambiar</button></div>
   <div class="card stack">
-    <p class="acc-t"><b>Objetivo: ${it.sets} ${it.sets===1?"serie":"series"} · ${repTxt(it)} · RIR ${it.rir}</b> ${infoBtn("rir","RIR")} <span class="muted small">· descanso ${restTxt(it.rest)}</span></p>
+    <p class="acc-t"><b>Objetivo: ${it.sets} ${it.sets===1?"serie":"series"} · ${repTxt(it)} · RIR ${it.rir}</b> ${infoBtn("rir","RIR")} ${it.rest>0?`<span class="muted small">· descanso ${restTxt(it.rest)}</span>`:""}</p>
     ${techBox(p,it,nWork)}
     ${sg.last?`<p class="small muted">${esc(sg.last)}</p>`:""}
     ${plateauBox(p,it)}
     <p class="sug ${sg.act||""}">${esc(sg.txt)}</p>
     ${warmupBox(p,it,sg)}
-    ${it.sets_.length?`<div class="sets">${it.sets_.map((s,i)=>`<div class="setrow ${s.warm?"warm":""}"><span>${s.warm?"Aprox.":"Serie "+(it.sets_.slice(0,i+1).filter(x=>!x.warm).length)}</span><b class="num">${s.w?kg(s.w)+" × ":""}${s.r}${ex.rep==="s"?" s":""}</b><span class="muted small">${s.warm?"":"RIR "+(s.rir>=3?"3+":s.rir)}</span><button class="btn ghost sm" data-a="delSet" data-i="${i}" aria-label="Borrar serie">${ic("x",'width="15"')}</button></div>`).join("")}</div>`:""}
+    ${it.sets_.length?`<div class="sets">${it.sets_.map((s,i)=>`<div class="setrow ${s.warm?"warm":""}"><span>${s.warm?"Aprox.":"Serie "+(it.sets_.slice(0,i+1).filter(x=>!x.warm).length)}</span><b class="num">${s.w?kg(s.w)+" × ":""}${s.r}${ex.rep==="s"?" s":ex.rep==="m"?" m":""}${s.t?" · "+runFmt(s.t)+(ex.rep==="m"?" ("+paceTxt(s.t,s.r)+")":""):""}</b><span class="muted small">${s.warm||ex.rep==="m"?"":"RIR "+(s.rir>=3?"3+":s.rir)}</span><button class="btn ghost sm" data-a="delSet" data-i="${i}" aria-label="Borrar serie">${ic("x",'width="15"')}</button></div>`).join("")}</div>`:""}
     ${prevSetHint(p,it)}
     <div class="entry">
       <label class="field"><span>Peso (kg)</span><input class="inp num big-inp" type="number" step="0.5" inputmode="decimal" id="rn_w" data-i="rnW" value="${UI.rnW??""}" placeholder="${sg.w??"kg"}"></label>
-      <label class="field"><span>${repUnit(ex)[0]}</span><input class="inp num big-inp" type="number" inputmode="numeric" id="rn_r" data-i="rnR" value="${UI.rnR??""}" placeholder="${it.lo}-${it.hi}"></label>
+      <label class="field"><span>${repUnit(ex)[0]}</span><input class="inp num big-inp" type="number" inputmode="numeric" id="rn_r" data-i="rnR" value="${UI.rnR??""}" placeholder="${it.lo===it.hi?it.lo:it.lo+"-"+it.hi}"></label>
     </div>
     ${UI.rnWarm?"":`<div class="field"><span>¿Cuántas repeticiones más podrías haber hecho?</span><div class="rir">${[0,1,2,3].map(v=>`<button class="${UI.rnRir===v?"on":""}" data-a="rnRir" data-v="${v}">${v===3?"3+":v}</button>`).join("")}</div></div>`}
     <div class="row between"><label class="chk sm-chk"><input type="checkbox" data-c="rnWarm" id="rn_warm" ${UI.rnWarm?"checked":""}> Serie de aproximación</label>
