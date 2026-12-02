@@ -98,11 +98,11 @@ CHG.retoFoto=el=>{const f=el.files&&el.files[0];if(!f)return;const k=el.dataset.
 CHG.retoAdapt=el=>{const r=retoGet(P());if(r){r.adapt=el.checked;commit();}};
 document.addEventListener("input",e=>{const el=e.target;if(!UI.pg||UI.pg.screen!=="reto")return;if(el.dataset.rt)UI.pg[el.dataset.rt]=el.value;});
 Object.assign(A,{
-  retoOpen:()=>{UI.pg={screen:"reto"};render();window.scrollTo(0,0);},
+  retoOpen:()=>{UI.gsum=null;UI.pg={screen:"reto"};render();window.scrollTo(0,0);},
   retoStart:()=>{const p=P();const g=G(p);const st=UI.pg;const peso=parseFloat(st.peso!=null?st.peso:currentWeight(p));const cint=parseFloat(st.cint!=null?st.cint:currentWaist(p));
     g.reto={start:today(),runs:[],adapt:false,fotoIni:(st.tmp||{}).fotoIni||null,fotoFin:null,peso0:isFinite(peso)?peso:null,cint0:isFinite(cint)?cint:null};commit();toast("Reto en marcha: día 1");},
   retoGo:el=>{const p=P();const r=retoGet(p);if(!r)return;const min=+el.dataset.m;const fin=el.dataset.f==="1";
-    UI.wod=wodNew({fmt:"amrap",min,name:"Reto Spiderman"+(min===5?" · 5 min":fin?" · test final":""),mov:r.adapt?RETO_MOV_AD:RETO_MOV,reto:{min,adapt:!!r.adapt,final:fin}});UI.pg={screen:"wod"};A.wodGo();},
+    UI.wod=wodNew({fmt:"amrap",min,name:"Reto Spiderman"+(min===5?" · 5 min":fin?" · test final":""),mov:r.adapt?RETO_MOV_AD:RETO_MOV,reto:{min,adapt:!!r.adapt,final:fin}});UI.gsum=null;UI.pg={screen:"wod"};A.wodGo();},
   retoDel:el=>{const r=retoGet(P());const i=+el.dataset.i;const x=r&&r.runs[i];if(!x||!confirm(`¿Borrar el registro del ${fdate(x.date)} (${retoTxt(x)})?`))return;r.runs.splice(i,1);commit();},
   retoQuit:()=>{if(!confirm("¿Abandonar el reto? Se guarda en tu historial como no superado."))return;retoArchive(P());},
   retoClose:()=>{retoArchive(P());},
@@ -137,10 +137,13 @@ const _pgStripReto=pgStrip;
 pgStrip=function(p){return retoTodayCard(p)+_pgStripReto(p);};
 /* al acabar la sesión de gimnasio: 5 minutos de cardio */
 const _sumReto=viewGymSummary;
-viewGymSummary=function(p){let h=_sumReto(p);const r=retoGet(p);
+viewGymSummary=function(p){let h=_sumReto(p);const r=retoGet(p);const g=G(p);
   if(r&&today()<=retoEnd(r)&&!retoFinal(r)&&!(r.runs||[]).some(x=>x.date===today()))
-    h=h.replace('<div class="stack">',`<div class="stack"><div class="tnow"><b>Reto Spiderman · día ${retoDay(r)}</b><span>Remata con 5 minutos como cardio y el día cuenta.</span><button class="btn pri wide" data-a="retoGo" data-m="5">Hacer 5 minutos ahora</button></div>`);
+    h=h.replace('<div class="stack">',`<div class="stack"><div class="tnow"><b>Reto Spiderman · día ${retoDay(r)}</b><span>Remata con 5 minutos como cardio y el día cuenta: 5 dominadas, 10 flexiones y 15 sentadillas, todas las rondas que puedas.</span><button class="btn pri wide" data-a="retoGo" data-m="5">Hacer 5 minutos ahora</button></div>`);
+  else if(!r&&!g.retoNo)
+    h=h.replace('<div class="stack">',`<div class="stack"><div class="tnow"><b>¿Te apuntas al Reto Spiderman?</b><span>90 días de 5 dominadas, 10 flexiones y 15 sentadillas. Los días de gimnasio, solo 5 minutos al acabar, como ahora. Foto de inicio y de final para ver el cambio.</span><div class="row" style="gap:8px"><button class="btn pri" data-a="retoOpen">Ver el reto</button><button class="btn ghost sm" data-a="retoNo">No me interesa</button></div></div>`);
   return h;};
+A.retoNo=()=>{G(P()).retoNo=true;commit();toast("Vale. Lo tienes en Programas si cambias de idea.");};
 /* imagen para compartir */
 function retoShareImg(p){const r=retoGet(p);if(!r)return;const cs=getComputedStyle(document.documentElement);const v=(k,d)=>(cs.getPropertyValue(k)||"").trim()||d;
   const bg=v("--bg","#0E1713"),ink=v("--ink","#F2F7F3"),mu=v("--muted","#B4C4BA"),ac=v("--accent","#3DBE82");

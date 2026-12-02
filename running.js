@@ -193,6 +193,6 @@ function runTodayCard(p){
   return `<div class="card stack"><span class="lbl acc">Hoy toca correr · semana ${w} de ${D.weeks}</span>${td.map(x=>{const ok=runDone(p,runKey(r,w,x.i));return `<div class="row between"><div><b>${esc(x.n)}</b><div class="small muted">${esc(x.txt)}</div></div>${ok?`<span class="pill SUBIR">Hecha</span>`:`<button class="btn pri" data-a="runGo" data-w="${w}" data-i="${x.i}">Empezar</button>`}</div>`;}).join("")}
     <button class="btn ghost sm" data-a="runOpen">Ver la semana de running</button></div>`;
 }
-pgStrip=function(p){return runTodayCard(p)+`<div class="card row between"><div><span class="lbl">Programas</span><p>Running, Hyrox, CrossFit, calistenia, paddle surf y fascias, con niveles.</p></div><button class="btn" data-a="pgOpen0">Ver</button></div>`;};
+pgStrip=function(p){return runTodayCard(p)+`<div class="card row between"><div><span class="lbl">Programas</span><p>Reto Spiderman de 90 días, running, Hyrox, CrossFit, calistenia, paddle surf y fascias, con niveles.</p></div><button class="btn" data-a="pgOpen0">Ver</button></div>`;};
 /* que el navegador no borre los datos por falta de espacio o de uso */
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(x=>{if(!x)navigator.storage.persist();}).catch(()=>{});}catch(e){}
