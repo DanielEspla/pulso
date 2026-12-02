@@ -16,7 +16,7 @@ p,li{color:var(--muted)}ul{padding-left:20px}.top{display:flex;justify-content:s
 </style></head><body><div class="wrap">
 <div class="top"><a href="web">← Afina</a><a href="./">Abrir la app</a></div>
 <h1>Privacidad</h1>
-<p>Resumen: Afina no tiene cuentas, no tiene servidor propio de datos y no hace seguimiento. Lo que escribes se queda en tu dispositivo.</p>
+<p>Resumen: Afina no tiene cuentas ni guarda tus datos en ningún servidor. Lo que escribes se queda en tu dispositivo. Solo sale algo de él si activas el asistente con IA, y solo lo necesario para responderte.</p>
 
 <h2>Qué datos usa la app</h2>
 <p>Los que tú introduces para que funcione: nombre o apodo, sexo, fecha de nacimiento, altura, peso y medidas, tus entrenamientos, marcas y molestias, y, si activas la parte de dieta, tus comidas y preferencias.</p>
@@ -26,13 +26,14 @@ p,li{color:var(--muted)}ul{padding-left:20px}.top{display:flex;justify-content:s
 <p>Consecuencia práctica: si borras los datos del navegador, desinstalas la app o cambias de móvil sin copia, los pierdes. La app incluye una copia de seguridad en archivo que guardas donde tú quieras.</p>
 
 <h2>Qué no hace</h2>
-<ul><li>No usa cookies de seguimiento ni analítica.</li><li>No muestra publicidad.</li><li>No vende ni cede datos, porque no los recibe.</li></ul>
+<ul><li>No usa cookies de seguimiento. Para saber cuántas visitas tiene, puede usar Cloudflare Web Analytics, que cuenta visitas sin cookies y sin identificar a nadie.</li><li>No muestra publicidad.</li><li>No vende ni cede datos, porque no los recibe.</li></ul>
 
 <h2>Servicios externos que intervienen</h2>
 <ul>
 <li><b>Alojamiento:</b> la app se sirve desde Cloudflare Pages. Como cualquier web, al cargarla el proveedor recibe datos técnicos de la conexión, como tu dirección IP.</li>
 <li><b>Tipografías:</b> las fuentes se descargan de Google Fonts, así que tu navegador hace una petición a Google al cargar la app.</li>
 <li><b>Vídeos:</b> los enlaces de técnica abren una búsqueda en YouTube solo si los pulsas. A partir de ahí se aplican las condiciones de YouTube.</li>
+<li><b>Asistente con IA (opcional, apagado de serie):</b> si lo activas en Más, cada pregunta se envía junto a un resumen de tu entreno (edad, altura, peso, nivel, material, molestias, plan y últimas sesiones; nunca tu nombre ni tus fotos) a Cloudflare Workers AI para generar la respuesta. Afina no guarda las conversaciones. Cloudflare declara que no conserva ese contenido más allá de lo necesario para responder y que no lo usa para entrenar modelos. Puedes desactivarlo cuando quieras.</li>
 <li><b>Compartir:</b> si compartes una sesión o una copia, se usa el menú de compartir de tu móvil y eres tú quien elige el destino.</li>
 </ul>
 
@@ -42,5 +43,5 @@ p,li{color:var(--muted)}ul{padding-left:20px}.top{display:flex;justify-content:s
 <h2>Salud</h2>
 <p>Afina es una guía de entrenamiento y hábitos, no un servicio médico. Los datos de peso, medidas o molestias que anotes se usan solo para ajustar tu plan dentro de tu dispositivo. Está pensada para personas adultas.</p>
 
-<hr><p style="font-size:.9rem">Última actualización: noviembre de 2026.</p>
+<hr><p style="font-size:.9rem">Última actualización: diciembre de 2026.</p>
 </div></body></html>
