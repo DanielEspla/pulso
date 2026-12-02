@@ -1,7 +1,7 @@
-/* ===== Reto Spiderman: 90 días de 5 dominadas, 5 flexiones y 15 sentadillas ===== */
-const RETO_DAYS=90,RETO_MIN=75,RETO_REPS=25;
-const RETO_MOV="5 dominadas\n5 flexiones\n15 sentadillas";
-const RETO_MOV_AD="5 dominadas adaptadas (con goma, remo invertido o negativas)\n5 flexiones\n15 sentadillas";
+/* ===== Reto Spiderman: 90 días de 5 dominadas, 10 flexiones y 15 sentadillas ===== */
+const RETO_DAYS=90,RETO_MIN=75,RETO_REPS=30;
+const RETO_MOV="5 dominadas\n10 flexiones\n15 sentadillas";
+const RETO_MOV_AD="5 dominadas adaptadas (con goma, remo invertido o negativas)\n10 flexiones\n15 sentadillas";
 function retoGet(p){const r=G(p).reto;return r&&r.start?r:null;}
 function retoDay(r){return Math.max(1,daysBetween(r.start,today())+1);}
 function retoEnd(r){return addDays(r.start,RETO_DAYS-1);}
@@ -40,7 +40,7 @@ function viewReto(p){
   const g=G(p);const r=retoGet(p);const st=UI.pg;
   const back=`<div class="row between"><h1>Reto Spiderman</h1><button class="btn ghost sm" data-a="pgList">Volver</button></div>`;
   const rules=`<div class="card stack"><span class="lbl">Cómo funciona</span>
-    <p><b>5 dominadas, 5 flexiones y 15 sentadillas.</b> Repites rondas sin parar y cuentas cuántas haces.</p>
+    <p><b>5 dominadas, 10 flexiones y 15 sentadillas.</b> Repites rondas sin parar y cuentas cuántas haces.</p>
     <p class="small">Cada día una de las dos versiones:</p>
     <p class="small"><b>Completo, 20 minutos:</b> los días que no vas al gimnasio. Es tu marca de verdad.</p>
     <p class="small"><b>Corto, 5 minutos:</b> al final de la rutina, como cardio. Se registra aparte para no mezclar marcas.</p>
@@ -128,7 +128,7 @@ viewProg=function(p){const st=UI.pg;if(st&&st.screen==="reto")return viewReto(p)
   if(st&&st.screen==="list"){const i=h.indexOf('<div class="card stack"><div class="row between"><div><b>Running');if(i>=0)h=h.slice(0,i)+retoListCard(p)+h.slice(i);}
   return h;};
 function retoListCard(p){const r=retoGet(p);
-  return `<div class="card stack rcard"><div class="row between"><div><span class="lbl acc" style="display:block">Reto de 90 días</span><b>Reto Spiderman</b><div class="small muted">${r?`Día ${Math.min(retoDay(r),RETO_DAYS)} de ${RETO_DAYS} · ${retoDaysDone(r)} hechos`:"5 dominadas, 5 flexiones y 15 sentadillas. ¿Aguantas 90 días?"}</div></div><button class="btn ${r?"pri":""}" data-a="retoOpen">${r?"Abrir":"Ver"}</button></div></div>`;}
+  return `<div class="card stack rcard"><div class="row between"><div><span class="lbl acc" style="display:block">Reto de 90 días</span><b>Reto Spiderman</b><div class="small muted">${r?`Día ${Math.min(retoDay(r),RETO_DAYS)} de ${RETO_DAYS} · ${retoDaysDone(r)} hechos`:"5 dominadas, 10 flexiones y 15 sentadillas. ¿Aguantas 90 días?"}</div></div><button class="btn ${r?"pri":""}" data-a="retoOpen">${r?"Abrir":"Ver"}</button></div></div>`;}
 function retoTodayCard(p){const r=retoGet(p);if(!r)return "";if(today()>retoEnd(r)||retoFinal(r))return `<div class="card row between"><div><span class="lbl acc">Reto Spiderman</span><p class="small">Terminado. Mira tu antes y después.</p></div><button class="btn" data-a="retoOpen">Ver</button></div>`;
   const tr=(r.runs||[]).filter(x=>x.date===today());
   return `<div class="card stack"><div class="row between"><span class="lbl acc">Reto Spiderman · día ${retoDay(r)} de ${RETO_DAYS}</span><button class="btn ghost sm" data-a="retoOpen">Ver</button></div>
@@ -148,7 +148,7 @@ function retoShareImg(p){const r=retoGet(p);if(!r)return;const cs=getComputedSty
   const f20=retoRuns(r,20)[0],fin=retoFinal(r)||retoStats(r,20)&&retoStats(r,20).best;const dd=retoDaysDone(r);
   const done=()=>{x.fillStyle=ac;x.font="700 34px system-ui";x.fillText("RETO SPIDERMAN · 90 DÍAS",70,110);
     x.fillStyle=ink;x.font="700 78px Georgia,serif";x.fillText(`${dd} días hechos`,70,200);
-    x.fillStyle=mu;x.font="400 40px system-ui";x.fillText(f20&&fin?`De ${retoTxt(f20)} a ${retoTxt(fin)} en 20 minutos`:"5 dominadas · 5 flexiones · 15 sentadillas",70,262);
+    x.fillStyle=mu;x.font="400 40px system-ui";x.fillText(f20&&fin?`De ${retoTxt(f20)} a ${retoTxt(fin)} en 20 minutos`:"5 dominadas · 10 flexiones · 15 sentadillas",70,262);
     const dkg=r.pesoF&&r.peso0?r.pesoF-r.peso0:null,dcm=r.cintF&&r.cint0?r.cintF-r.cint0:null;if(dkg!=null||dcm!=null){x.fillStyle=ink;x.font="600 36px system-ui";x.fillText([dkg!=null?`Peso ${dkg>0?"+":""}${nf(dkg,1)} kg`:"",dcm!=null?`Cintura ${dcm>0?"+":""}${nf(dcm,1)} cm`:""].filter(Boolean).join("   ·   "),70,1265);}
     x.fillStyle=mu;x.font="500 26px system-ui";x.fillText("Hecho con Afina",70,1318);
     c.toBlob(b=>{const file=new File([b],"reto-spiderman.png",{type:"image/png"});
