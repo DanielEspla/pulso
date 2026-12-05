@@ -1,5 +1,7 @@
 /* ===== Reto Spiderman: 90 días de 5 dominadas, 10 flexiones y 15 sentadillas ===== */
 const RETO_DAYS=90,RETO_MIN=75,RETO_REPS=30;
+const RETO_T=[5,10,15,20];const RETO_C={5:"var(--warn)",10:"#B58CE0",15:"#5DA9E9",20:"var(--accent)"};
+function retoBtns(cls){return `<div class="rtbtns">${RETO_T.map(m=>`<button class="btn ${m===20?"pri":""} ${cls||""}" data-a="retoGo" data-m="${m}"><b>${m}</b><span>min</span></button>`).join("")}</div>`;}
 const RETO_MOV="5 dominadas\n10 flexiones\n15 sentadillas";
 const RETO_MOV_AD="5 dominadas adaptadas (con goma, remo invertido o negativas)\n10 flexiones\n15 sentadillas";
 function retoGet(p){const r=G(p).reto;return r&&r.start?r:null;}
@@ -14,14 +16,15 @@ function retoStats(r,min){const l=retoRuns(r,min);if(!l.length)return null;const
   const ch=retoScore(last)-retoScore(first);return {n:l.length,first,last,best,ch,pct:retoScore(first)>0?ch/retoScore(first)*100:null};}
 /* gráfica de evolución, una línea por versión */
 function retoChart(r){
-  const l20=retoRuns(r,20),l5=retoRuns(r,5);if(l20.length+l5.length<2)return `<p class="small muted">Cuando lo hayas hecho dos veces, aquí verás tu evolución.</p>`;
-  const W=320,H=150,pl=26,pb=20,pt=10;const all=[...l20,...l5].map(retoScore);const mx=Math.max(...all,1)*1.1;
+  const ls=RETO_T.map(m=>[m,retoRuns(r,m)]).filter(([m,l])=>l.length);const n=ls.reduce((a,[m,l])=>a+l.length,0);
+  if(n<2)return `<p class="small muted">Cuando lo hayas hecho dos veces, aquí verás tu evolución.</p>`;
+  const W=320,H=150,pl=26,pb=20,pt=10;const all=ls.flatMap(([m,l])=>l.map(retoScore));const mx=Math.max(...all,1)*1.1;
   const x=d=>pl+(Math.min(RETO_DAYS-1,Math.max(0,daysBetween(r.start,d)))/(RETO_DAYS-1))*(W-pl-6);const y=v=>pt+(1-v/mx)*(H-pt-pb);
-  const line=(l,cl,dash)=>l.length?`<polyline points="${l.map(z=>x(z.date).toFixed(1)+","+y(retoScore(z)).toFixed(1)).join(" ")}" fill="none" stroke="${cl}" stroke-width="2.4" ${dash?'stroke-dasharray="5 4"':""}/>${l.map(z=>`<circle cx="${x(z.date).toFixed(1)}" cy="${y(retoScore(z)).toFixed(1)}" r="3.2" fill="${cl}"/>`).join("")}`:"";
+  const line=(l,cl)=>`<polyline points="${l.map(z=>x(z.date).toFixed(1)+","+y(retoScore(z)).toFixed(1)).join(" ")}" fill="none" stroke="${cl}" stroke-width="2.4"/>${l.map(z=>`<circle cx="${x(z.date).toFixed(1)}" cy="${y(retoScore(z)).toFixed(1)}" r="3.2" fill="${cl}"/>`).join("")}`;
   const ticks=[0,Math.round(mx/2),Math.floor(mx)].map(v=>`<text x="${pl-5}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${v}</text><line x1="${pl}" x2="${W-4}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)" stroke-width="1"/>`).join("");
   const days=[1,30,60,90].map(dd=>`<text x="${x(addDays(r.start,dd-1))}" y="${H-5}" text-anchor="middle" font-size="10" fill="var(--muted)">día ${dd}</text>`).join("");
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolución de rondas">${ticks}${days}${line(l20,"var(--accent)")}${line(l5,"var(--warn)",1)}</svg>
-  <div class="row small" style="gap:14px"><span><i class="lgd" style="background:var(--accent)"></i>20 minutos</span><span><i class="lgd" style="background:var(--warn)"></i>5 minutos</span><span class="muted">Rondas completas</span></div>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolución de rondas">${ticks}${days}${ls.map(([m,l])=>line(l,RETO_C[m])).join("")}</svg>
+  <div class="row small" style="gap:12px;flex-wrap:wrap">${ls.map(([m])=>`<span><i class="lgd" style="background:${RETO_C[m]}"></i>${m} min</span>`).join("")}<span class="muted">Rondas completas</span></div>`;
 }
 function retoCal(r){
   const done=new Set((r.runs||[]).map(x=>x.date));const t=today();let h="";
@@ -42,8 +45,8 @@ function viewReto(p){
   const rules=`<div class="card stack"><span class="lbl">Cómo funciona</span>
     <p><b>5 dominadas, 10 flexiones y 15 sentadillas.</b> Repites rondas sin parar y cuentas cuántas haces.</p>
     <p class="small">Cada día una de las dos versiones:</p>
-    <p class="small"><b>Completo, 20 minutos:</b> los días que no vas al gimnasio. Es tu marca de verdad.</p>
-    <p class="small"><b>Corto, 5 minutos:</b> al final de la rutina, como cardio. Se registra aparte para no mezclar marcas.</p>
+    <p class="small">Cada día eliges cuánto: <b>5, 10, 15 o 20 minutos</b>. El de 20 es la marca de verdad, para días sin gimnasio. El de 5 va bien al final de la rutina, como cardio. 10 y 15, según cómo vayas ese día.</p>
+    <p class="small">Cada duración se registra por separado, para comparar 5 con 5, 10 con 10, y así.</p>
     <p class="small">Lo superas si lo haces al menos ${RETO_MIN} de los ${RETO_DAYS} días y haces el test final de 20 minutos. Si aún no haces dominadas, usa la versión adaptada: goma, remo invertido o negativas.</p></div>`;
   const hist=(g.retoHist||[]).slice().reverse();
   const histCard=hist.length?`<div class="card stack"><span class="lbl">Retos anteriores</span>${hist.map(h=>`<div class="row between small"><span>${fdate(h.start)} · ${h.days} días</span><b>${h.ok?"Superado":"No superado"} · ${h.first||"—"} → ${h.fin||"—"}</b></div>`).join("")}</div>`:"";
@@ -59,7 +62,7 @@ function viewReto(p){
   }
   const day=retoDay(r);const t=today();const ended=t>retoEnd(r);const dd=retoDaysDone(r);const fin=retoFinal(r);
   const todayRuns=(r.runs||[]).filter(x=>x.date===t);const adapt=!!(st.adapt!=null?st.adapt:r.adapt);
-  const s20=retoStats(r,20),s5=retoStats(r,5);
+  const s20=retoStats(r,20),s5=retoStats(r,5);const SS={};RETO_T.forEach(m=>SS[m]=retoStats(r,m));
   const canFinal=day>=RETO_DAYS-5&&!fin;
   const left=RETO_DAYS-Math.min(day,RETO_DAYS);const need=Math.max(0,RETO_MIN-dd);
   const ok=dd>=RETO_MIN&&!!fin;
@@ -80,14 +83,13 @@ function viewReto(p){
       ${todayRuns.length?`<div class="tnote"><span class="ttag">Hoy</span><span>Hecho: ${todayRuns.map(x=>x.min+" min, "+retoTxt(x)).join(" · ")}</span></div>`:""}
       ${canFinal?`<div class="tnow"><b>Test final</b><span>Tus 20 minutos definitivos. Después, la foto final.</span><button class="btn pri wide big-btn" data-a="retoGo" data-m="20" data-f="1">Hacer el test final</button></div>`:""}
       <label class="chk"><input type="checkbox" data-c="retoAdapt" ${adapt?"checked":""}><span>Versión adaptada <span class="small muted">· dominadas con goma, remo invertido o negativas</span></span></label>
-      <button class="btn pri wide big-btn" data-a="retoGo" data-m="20">Completo · 20 minutos</button>
-      <button class="btn wide" data-a="retoGo" data-m="5">Corto · 5 minutos tras la rutina</button></div>`;
+      <span class="lbl">¿Cuántos minutos hoy?</span>${retoBtns("big")}<span class="hint">20 es tu marca completa. 5 es ideal justo al acabar la rutina.</span></div>`;
   }
   const list=(r.runs||[]).slice().reverse();
   return `<div class="stack">${back}${head}
-  <div class="card stack"><span class="lbl">Tu evolución</span>${retoChart(r)}${statBox("Completo, 20 minutos",s20)}${statBox("Corto, 5 minutos",s5)}</div>
+  <div class="card stack"><span class="lbl">Tu evolución</span>${retoChart(r)}${RETO_T.slice().reverse().map(m=>statBox(m+" minutos",SS[m])).join("")}</div>
   <div class="card stack"><span class="lbl">Los ${RETO_DAYS} días</span>${retoCal(r)}</div>
-  ${list.length?`<div class="card stack"><span class="lbl">Todas las veces</span>${list.map(x=>{const i=r.runs.indexOf(x);const isB=(x.min===20?s20:s5)&&(x.min===20?s20:s5).best===x;
+  ${list.length?`<div class="card stack"><span class="lbl">Todas las veces</span>${list.map(x=>{const i=r.runs.indexOf(x);const isB=SS[x.min]&&SS[x.min].best===x;
     return `<div class="row between small" style="border-top:1px solid var(--line);padding-top:8px"><span>${fdate(x.date)} · día ${daysBetween(r.start,x.date)+1} · ${x.min} min${x.adapt?" · adaptado":""}${x.final?" · test final":""}</span><span class="row" style="gap:8px"><b>${retoTxt(x)}</b>${isB?`<span class="pill SUBIR">Mejor</span>`:""}<button class="btn ghost sm" data-a="retoDel" data-i="${i}" aria-label="Borrar">×</button></span></div>`;}).join("")}</div>`:""}
   ${!(fin||ended)?`<div class="card stack"><span class="lbl">Foto de inicio</span><div class="rphs">${photoBox(r,"fotoIni","Día 1")}</div><button class="btn ghost sm" data-a="retoQuit">Abandonar el reto</button></div>`:""}
   ${rules}${histCard}</div>`;
@@ -102,7 +104,7 @@ Object.assign(A,{
   retoStart:()=>{const p=P();const g=G(p);const st=UI.pg;const peso=parseFloat(st.peso!=null?st.peso:currentWeight(p));const cint=parseFloat(st.cint!=null?st.cint:currentWaist(p));
     g.reto={start:today(),runs:[],adapt:false,fotoIni:(st.tmp||{}).fotoIni||null,fotoFin:null,peso0:isFinite(peso)?peso:null,cint0:isFinite(cint)?cint:null};commit();toast("Reto en marcha: día 1");},
   retoGo:el=>{const p=P();const r=retoGet(p);if(!r)return;const min=+el.dataset.m;const fin=el.dataset.f==="1";
-    UI.wod=wodNew({fmt:"amrap",min,name:"Reto Spiderman"+(min===5?" · 5 min":fin?" · test final":""),mov:r.adapt?RETO_MOV_AD:RETO_MOV,reto:{min,adapt:!!r.adapt,final:fin}});UI.gsum=null;UI.pg={screen:"wod"};A.wodGo();},
+    UI.wod=wodNew({fmt:"amrap",min,name:"Reto Spiderman"+(fin?" · test final":" · "+min+" min"),mov:r.adapt?RETO_MOV_AD:RETO_MOV,reto:{min,adapt:!!r.adapt,final:fin}});UI.gsum=null;UI.pg={screen:"wod"};A.wodGo();},
   retoDel:el=>{const r=retoGet(P());const i=+el.dataset.i;const x=r&&r.runs[i];if(!x||!confirm(`¿Borrar el registro del ${fdate(x.date)} (${retoTxt(x)})?`))return;r.runs.splice(i,1);commit();},
   retoQuit:()=>{if(!confirm("¿Abandonar el reto? Se guarda en tu historial como no superado."))return;retoArchive(P());},
   retoClose:()=>{retoArchive(P());},
@@ -132,7 +134,7 @@ function retoListCard(p){const r=retoGet(p);
 function retoTodayCard(p){const r=retoGet(p);if(!r)return "";if(today()>retoEnd(r)||retoFinal(r))return `<div class="card row between"><div><span class="lbl acc">Reto Spiderman</span><p class="small">Terminado. Mira tu antes y después.</p></div><button class="btn" data-a="retoOpen">Ver</button></div>`;
   const tr=(r.runs||[]).filter(x=>x.date===today());
   return `<div class="card stack"><div class="row between"><span class="lbl acc">Reto Spiderman · día ${retoDay(r)} de ${RETO_DAYS}</span><button class="btn ghost sm" data-a="retoOpen">Ver</button></div>
-    ${tr.length?`<p class="small">Hoy hecho: ${tr.map(x=>x.min+" min, "+retoTxt(x)).join(" · ")}</p>`:`<div class="row" style="gap:8px"><button class="btn pri" data-a="retoGo" data-m="20">20 min</button><button class="btn" data-a="retoGo" data-m="5">5 min tras la rutina</button></div>`}</div>`;}
+    ${tr.length?`<p class="small">Hoy hecho: ${tr.map(x=>x.min+" min, "+retoTxt(x)).join(" · ")}</p>`:retoBtns("")}</div>`;}
 const _pgStripReto=pgStrip;
 pgStrip=function(p){return retoTodayCard(p)+_pgStripReto(p);};
 /* al acabar la sesión de gimnasio: 5 minutos de cardio */
