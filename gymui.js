@@ -123,7 +123,7 @@ function viewRunner(p){
     ${plateauBox(p,it)}
     <p class="sug ${sg.act||""}">${esc(sg.txt)}</p>
     ${warmupBox(p,it,sg)}
-    ${it.sets_.length?`<div class="sets">${it.sets_.map((s,i)=>`<div class="setrow ${s.warm?"warm":""}"><span>${s.warm?"Aprox.":"Serie "+(it.sets_.slice(0,i+1).filter(x=>!x.warm).length)}</span><b class="num">${s.w?kg(s.w)+" × ":""}${s.r}${ex.rep==="s"?" s":ex.rep==="m"?" m":""}${s.t?" · "+runFmt(s.t)+(ex.rep==="m"?" ("+paceTxt(s.t,s.r)+")":""):""}</b><span class="muted small">${s.warm||ex.rep==="m"?"":"RIR "+(s.rir>=3?"3+":s.rir)}</span><button class="btn ghost sm" data-a="delSet" data-i="${i}" aria-label="Borrar serie">${ic("x",'width="15"')}</button></div>`).join("")}</div>`:""}
+    ${it.sets_.length?`<div class="sets">${it.sets_.map((s,i)=>`<div class="setrow ${s.warm?"warm":""}"><span>${s.bilbo?"Bilbo":s.warm?"Aprox.":"Serie "+(it.sets_.slice(0,i+1).filter(x=>!x.warm).length)}</span><b class="num">${s.w?kg(s.w)+" × ":""}${s.r}${ex.rep==="s"?" s":ex.rep==="m"?" m":""}${s.t?" · "+runFmt(s.t)+(ex.rep==="m"?" ("+paceTxt(s.t,s.r)+")":""):""}</b><span class="muted small">${s.warm||ex.rep==="m"?"":"RIR "+(s.rir>=3?"3+":s.rir)}</span><button class="btn ghost sm" data-a="delSet" data-i="${i}" aria-label="Borrar serie">${ic("x",'width="15"')}</button></div>`).join("")}</div>`:""}
     ${prevSetHint(p,it)}
     <div class="entry">
       <label class="field"><span>Peso (kg)</span><input class="inp num big-inp" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" id="rn_w" data-i="rnW" value="${UI.rnW??""}" placeholder="${sg.w??"kg"}"></label>
