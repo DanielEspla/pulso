@@ -13,6 +13,7 @@ function commit(){if(typeof checkLogros==="function")try{checkLogros();}catch(e)
 function toast(t){
   let el=document.getElementById("toast");
   if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");document.body.appendChild(el);}
+  let kb=false;try{const vv=window.visualViewport;kb=!!(vv&&vv.height<window.innerHeight*0.78);}catch(e){}el.classList.toggle("top",kb);
   el.textContent=t;el.hidden=false;clearTimeout(toast._t);toast._t=setTimeout(()=>{el.hidden=true;},2400);
 }
 

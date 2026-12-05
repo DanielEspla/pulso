@@ -126,8 +126,8 @@ function viewRunner(p){
     ${it.sets_.length?`<div class="sets">${it.sets_.map((s,i)=>`<div class="setrow ${s.warm?"warm":""}"><span>${s.warm?"Aprox.":"Serie "+(it.sets_.slice(0,i+1).filter(x=>!x.warm).length)}</span><b class="num">${s.w?kg(s.w)+" × ":""}${s.r}${ex.rep==="s"?" s":ex.rep==="m"?" m":""}${s.t?" · "+runFmt(s.t)+(ex.rep==="m"?" ("+paceTxt(s.t,s.r)+")":""):""}</b><span class="muted small">${s.warm||ex.rep==="m"?"":"RIR "+(s.rir>=3?"3+":s.rir)}</span><button class="btn ghost sm" data-a="delSet" data-i="${i}" aria-label="Borrar serie">${ic("x",'width="15"')}</button></div>`).join("")}</div>`:""}
     ${prevSetHint(p,it)}
     <div class="entry">
-      <label class="field"><span>Peso (kg)</span><input class="inp num big-inp" type="number" step="0.5" inputmode="decimal" id="rn_w" data-i="rnW" value="${UI.rnW??""}" placeholder="${sg.w??"kg"}"></label>
-      <label class="field"><span>${repUnit(ex)[0]}</span><input class="inp num big-inp" type="number" inputmode="numeric" id="rn_r" data-i="rnR" value="${UI.rnR??""}" placeholder="${it.lo===it.hi?it.lo:it.lo+"-"+it.hi}"></label>
+      <label class="field"><span>Peso (kg)</span><input class="inp num big-inp" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" id="rn_w" data-i="rnW" value="${UI.rnW??""}" placeholder="${sg.w??"kg"}"></label>
+      <label class="field"><span>${repUnit(ex)[0]}</span><input class="inp num big-inp" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="done" id="rn_r" data-i="rnR" value="${UI.rnR??""}" placeholder="${it.lo===it.hi?it.lo:it.lo+"-"+it.hi}"></label>
     </div>
     ${UI.rnWarm?"":`<div class="field"><span>¿Cuántas repeticiones más podrías haber hecho?</span><div class="rir">${[0,1,2,3].map(v=>`<button class="${UI.rnRir===v?"on":""}" data-a="rnRir" data-v="${v}">${v===3?"3+":v}</button>`).join("")}</div></div>`}
     <div class="row between"><label class="chk sm-chk"><input type="checkbox" data-c="rnWarm" id="rn_warm" ${UI.rnWarm?"checked":""}> Serie de aproximación</label>
@@ -324,9 +324,11 @@ Object.assign(A,{
   startSes:el=>{const p=P();startSession(p,+el.dataset.i,UI.well||"normal");UI.gsel=null;UI.rnFor=null;commit();window.scrollTo(0,0);},
   rnRir:el=>{UI.rnRir=+el.dataset.v;render();},
   addSet:()=>{const p=P();const d=G(p).draft;const it=d.exs[d.cur];const ex=EXM[it.ex];
-    const w=parseFloat(String(document.getElementById("rn_w").value).replace(",","."));const r=parseInt(document.getElementById("rn_r").value,10);
-    if(!(r>0&&r<repUnit(ex)[2])){toast("Indica "+repUnit(ex)[3]);return;}
-    if(incFor(ex)&&!(w>=0&&w<1000)){toast("Indica el peso");return;}
+    const wEl=document.getElementById("rn_w"),rEl=document.getElementById("rn_r");
+    const w=parseFloat(String(wEl?wEl.value:"").replace(",",".").replace(/[^0-9.]/g,""));const r=parseInt(String(rEl?rEl.value:"").replace(/[^0-9]/g,""),10);
+    if(!(r>0&&r<repUnit(ex)[2])){rnWarn(rEl,"Escribe "+repUnit(ex)[3]);return;}
+    if(incFor(ex)&&!(w>=0&&w<1000)){rnWarn(wEl,"Escribe el peso");return;}
+    try{const a=document.activeElement;if(a&&a.blur)a.blur();}catch(e){}
     it.sets_.push({w:isNaN(w)?0:w,r,rir:UI.rnWarm?null:UI.rnRir,warm:!!UI.rnWarm});
     UI.rnW=isNaN(w)?"":w;UI.rnR="";
     if(!UI.rnWarm){
@@ -401,3 +403,8 @@ function gymSimple(p){
   ${more}</div>`;
 }
 Object.assign(A,{gFull:el=>{S.ui=S.ui||{};S.ui.gfull=el.dataset.v==="1";save();if(S.ui.gfull)UI.gtab="hoy";render();window.scrollTo(0,0);}});
+
+/* aviso visible aunque el teclado tape la parte de abajo */
+function rnWarn(el,msg){try{if(el){el.classList.add("bad-inp");el.focus();setTimeout(()=>el.classList.remove("bad-inp"),1600);}}catch(e){}
+  let w=document.getElementById("rn_warn");if(!w){const b=document.querySelector('[data-a="addSet"]');if(b){w=document.createElement("div");w.id="rn_warn";w.className="rnwarn";b.parentNode.insertBefore(w,b);}}
+  if(w){w.textContent=msg;w.style.display="block";}try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}

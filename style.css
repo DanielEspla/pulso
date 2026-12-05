@@ -455,3 +455,7 @@ ol.simple-ex li span{display:block}
 .rtbtns{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .rtbtns .btn{flex-direction:column;gap:0;min-height:56px;padding:6px 0;line-height:1.1}.rtbtns .btn b{font-size:1.35rem}.rtbtns .btn span{font-size:.72rem;opacity:.85}
 .rtbtns .btn.big{min-height:68px}
+
+.bad-inp{border-color:var(--bad,#d55)!important;box-shadow:0 0 0 3px rgba(213,85,85,.25)}
+.rnwarn{display:none;margin:6px 0;padding:8px 12px;border-radius:10px;background:rgba(213,85,85,.15);color:var(--ink);font-weight:600;font-size:.92rem}
+.toast.top{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}

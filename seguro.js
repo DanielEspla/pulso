@@ -1,0 +1,31 @@
+/* ===== Red de seguridad: si algo falla, la app se recupera sola y guarda un informe ===== */
+const ERR_KEY="afina_err";
+function errList(){try{return JSON.parse(localStorage.getItem(ERR_KEY)||"[]");}catch(e){return [];}}
+function errLog(e,where){
+  try{const l=errList();const msg=String(e&&(e.message||e.reason&&e.reason.message||e.reason)||e).slice(0,200);
+    const st=String(e&&(e.stack||e.error&&e.error.stack||e.reason&&e.reason.stack)||"").split("\n").slice(0,3).join(" | ").slice(0,300);
+    l.push({t:new Date().toISOString().slice(0,19),w:where||"",m:msg,s:st,v:UI.view||"",pg:UI.pg&&UI.pg.screen||"",dr:!!(P()&&G(P()).draft),ver:window.AFINA_V||""});
+    localStorage.setItem(ERR_KEY,JSON.stringify(l.slice(-25)));}catch(x){}
+}
+let _recovering=false;
+function recoverUI(e,where){
+  errLog(e,where);if(_recovering)return;_recovering=true;
+  try{UI.sheet=null;UI.confirm=null;UI.tg=null;UI.lgNew=null;UI.lgShow=null;if(UI.wod&&UI.wod.step==="setup")UI.wod=null;}catch(x){}
+  try{_renderSafe();toast("Algo ha fallado, pero lo he recuperado. Tus datos están bien.");}catch(x){}
+  setTimeout(()=>{_recovering=false;},500);
+}
+const _renderOrig=render;
+function _renderSafe(){try{_renderOrig();}catch(e){errLog(e,"render");try{UI.sheet=null;UI.confirm=null;UI.tg=null;UI.pg=null;UI.gsum=null;_renderOrig();}catch(e2){errLog(e2,"render2");
+  const root=document.getElementById("app");if(root)root.innerHTML=`<main class="main"><div class="card stack" style="margin-top:40px"><h2>Algo ha fallado</h2><p>Tus datos están guardados. Pulsa para volver a cargar la app.</p><button class="btn pri wide" onclick="location.reload()">Volver a cargar</button></div></main>`;}}}
+render=function(){_renderSafe();};
+window.addEventListener("error",e=>{if(!e||!e.message||/Script error/i.test(e.message))return;recoverUI(e.error||e,"error");});
+window.addEventListener("unhandledrejection",e=>{recoverUI(e,"promise");});
+/* informe para enviar si algo vuelve a pasar */
+const _displayCardErr=displayCard;
+displayCard=function(){const l=errList();return _displayCardErr()+(l.length?`<div class="card stack" style="margin-top:12px"><span class="lbl">Informe de fallos</span><p class="small muted">La app ha registrado ${l.length} ${l.length===1?"fallo":"fallos"}. Si notaste algo raro, envíalo para poder corregirlo. No incluye tus datos de entreno.</p><div class="row" style="gap:8px"><button class="btn sm pri" data-a="errSend">Enviar informe</button><button class="btn sm ghost" data-a="errClear">Borrar</button></div></div>`:"");};
+A.errSend=()=>{const txt="Informe de fallos de Afina\n"+errList().map(x=>`${x.t} [${x.ver}] ${x.w} vista=${x.v}/${x.pg} entrenando=${x.dr}\n  ${x.m}\n  ${x.s}`).join("\n");
+  if(navigator.share)navigator.share({title:"Informe de fallos de Afina",text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(txt);toast("Informe copiado");}catch(e){}}};
+A.errClear=()=>{localStorage.removeItem(ERR_KEY);render();};
+/* iPhone: al cerrar el teclado, a veces la pantalla se queda desplazada y los toques no caen donde deben */
+document.addEventListener("focusout",e=>{const t=e.target;if(!t||!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
+  setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;try{window.scrollTo(window.scrollX,window.scrollY);document.body.style.transform="translateZ(0)";requestAnimationFrame(()=>{document.body.style.transform="";});}catch(x){}},80);});
