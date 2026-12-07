@@ -296,7 +296,8 @@ function startSession(p,idx,wellness){
 function finishSession(p){
   const g=G(p);const d=g.draft;if(!d)return null;
   const exs=d.exs.map(x=>({ex:x.ex,orig:x.orig,sets:x.sets_.filter(s=>s.r>0)})).filter(x=>x.sets.length);
-  const entry={id:uid(),date:d.date,name:d.name,sIdx:d.sIdx,week:d.week,wellness:d.wellness,min:Math.round((Date.now()-d.start)/60000),exs};
+  const dur=sessionDuration(d,exs);
+  const entry={id:uid(),date:d.date,name:d.name,sIdx:d.sIdx,week:d.week,wellness:d.wellness,min:dur.min,exs};if(dur.est)entry.est=true;
   if(exs.length){g.log.push(entry);g.next=(d.sIdx+1)%g.plan.sessions.length;}
   g.draft=null;
   return entry;
@@ -410,4 +411,16 @@ function levelUpSuggest(p){
   const ap=autoPerf(p,weekStart(today()))||autoPerf(p,addDays(weekStart(today()),-7));
   if(ap&&ap.v==="BAJA")return null;
   return s.nivel==="principiante"?"intermedio":"avanzado";
+}
+
+/* Duración de la sesión: tiempo real si es creíble; si se apuntó todo de golpe o se olvidó terminar, una estimación por series */
+function estMinutes(exs){let w=0,a=0;(exs||[]).forEach(x=>(x.sets||[]).forEach(s=>{if(s.warm)a++;else w++;}));return Math.max(5,Math.round(5+w*2.2+a*1));}
+function sessionDuration(d,exs){
+  const now=Date.now();const st=+d.start||0;const real=st?(now-st)/60000:NaN;
+  const ts=[];(d.exs||[]).forEach(x=>(x.sets_||[]).forEach(s=>{if(s.ts)ts.push(s.ts);}));
+  const first=ts.length?Math.min(...ts):0,last=ts.length?Math.max(...ts):0;
+  let min=real;
+  if(last&&isFinite(real)&&(now-last)>25*60000)min=(last-Math.min(st||first,first))/60000+3;
+  if(!(min>=3)||!isFinite(min)||min>360)return {min:estMinutes(exs),est:true};
+  return {min:Math.round(min),est:false};
 }

@@ -29,3 +29,8 @@ A.errClear=()=>{localStorage.removeItem(ERR_KEY);render();};
 /* iPhone: al cerrar el teclado, a veces la pantalla se queda desplazada y los toques no caen donde deben */
 document.addEventListener("focusout",e=>{const t=e.target;if(!t||!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
   setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;try{window.scrollTo(window.scrollX,window.scrollY);document.body.style.transform="translateZ(0)";requestAnimationFrame(()=>{document.body.style.transform="";});}catch(x){}},80);});
+
+/* Sesiones guardadas sin duración (antiguas o importadas de PULSO): se estiman una vez por las series */
+try{Object.values(S.profiles||{}).forEach(pr=>{const g=pr.gym;if(!g||!g.log)return;let ch=false;g.log.forEach(l=>{if(!(l.min>=1)){l.min=estMinutes(l.exs);l.est=true;ch=true;}});if(ch)save();});}catch(e){}
+function minTxt(l){return (l.est?"~":"")+l.min;}
+A.sesMin=el=>{const p=P();const g=G(p);const l=g.log.find(x=>x.id===el.dataset.id);if(!l)return;const v=prompt("¿Cuántos minutos duró la sesión?",String(l.min||""));if(v==null)return;const n=parseInt(String(v).replace(/[^0-9]/g,""),10);if(!(n>0&&n<600)){toast("Pon los minutos, por ejemplo 55");return;}l.min=n;delete l.est;commit();toast("Duración corregida");};

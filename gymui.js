@@ -78,7 +78,7 @@ function gymHoy(p){
   ${lu?`<div class="alert ok"><span class="dot"></span><div><b>Te está sabiendo a poco</b>Tres sesiones seguidas pidiendo más y tu fuerza no cae. ¿Subimos a nivel ${lu}? Más series, más cerca del fallo${lu==="avanzado"?" y técnicas de intensidad":""}.<div class="row" style="margin-top:8px"><button class="btn sm pri" data-a="lvlUp" data-k="${lu}">Subir a ${lu}</button><button class="btn sm ghost" data-a="lvlNo">Todavía no</button></div></div></div>`:""}
   ${pa?`<div class="alert bad"><span class="dot"></span><div><b>Molestias repetidas en ${JOINTS[pa.joint].toLowerCase()}</b>Las has marcado ${pa.n} veces en dos semanas. Cambiar ejercicios no basta: consulta con un fisioterapeuta antes de seguir cargando esa zona.</div></div>`:""}
   ${dl?`<div class="alert warn"><span class="dot"></span><div><b>Quizá te toque descargar</b>${esc(dl)} Una semana suave ahora te deja rendir más después.<div style="margin-top:8px"><button class="btn sm" data-a="deloadNow">Hacer la descarga esta semana</button></div></div></div>`:""}
-  ${last?`<div class="alert ok done-today"><span class="dot"></span><div><b>✓ Sesión de hoy terminada y guardada: ${esc(last.name)}</b>${sessionStats(p,last).sets} series en ${last.min} minutos. Buen trabajo. La siguiente es ${esc(g.plan.sessions[g.next%g.plan.sessions.length].name)}.</div></div>`:""}
+  ${last?`<div class="alert ok done-today"><span class="dot"></span><div><b>✓ Sesión de hoy terminada y guardada: ${esc(last.name)}</b>${sessionStats(p,last).sets} series en ${minTxt(last)} minutos. Buen trabajo. La siguiente es ${esc(g.plan.sessions[g.next%g.plan.sessions.length].name)}.</div></div>`:""}
   <div class="hero">
     <span class="lbl acc">${td.isDay&&!last?"Entrenamiento de hoy":"Siguiente sesión"}</span>
     <h2 class="disp">${esc(ses.name)}</h2>
@@ -149,7 +149,7 @@ function tickRest(){
 function viewGymSummary(p){
   const e=UI.gsum;const st=sessionStats(p,e);
   return `<div class="stack"><div class="hero"><span class="lbl acc">✓ Sesión terminada y guardada</span><h2 class="disp">${esc(e.name)}</h2>
-  <div class="grid3"><div><span class="lbl">Series</span><div class="v2">${st.sets}</div></div><div><span class="lbl">Minutos</span><div class="v2">${e.min}</div></div><div><span class="lbl">Kilos movidos</span><div class="v2">${nf(st.vol,0)}</div></div></div>
+  <div class="grid3"><div><span class="lbl">Series</span><div class="v2">${st.sets}</div></div><div><span class="lbl">Minutos</span><div class="v2">${minTxt(e)}</div><button class="linklike small muted" data-a="sesMin" data-id="${e.id}" style="text-decoration:underline">${e.est?"Estimado, corregir":"Corregir"}</button></div><div><span class="lbl">Kilos movidos</span><div class="v2">${nf(st.vol,0)}</div></div></div>
   ${st.prs.length?`<div class="alert ok"><span class="dot"></span><div><b>${st.prs.length>1?st.prs.length+" récords nuevos":"Récord nuevo"}</b>${st.prs.map(x=>`${esc(EXM[x.ex].name)}: ${nf(x.b,1)} kg de fuerza estimada (${sgn(x.b-x.pb,1)} kg)`).join("<br>")}</div></div>`:`<p class="small muted">Sin récords hoy. No pasa nada: el progreso se mide en semanas, no en sesiones.</p>`}
   ${e.mine?"":`<div class="field"><span>¿Cómo te ha sabido la sesión?</span>
     <div class="fb3">${[["mas","Puedo más","Una serie más la próxima vez"],["justo","Justa","Seguimos igual"],["menos","Demasiado","Una serie menos"]].map(([k,t,d])=>`<button class="${e.fb===k?"on":""}" data-a="fbSes" data-k="${k}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>
@@ -275,7 +275,7 @@ function gymProgreso(p){
   <div class="card"><span class="lbl">Fuerza estimada por ejercicio</span>
   ${rows.length?`<div class="items">${rows.map(r=>`<button class="item" data-a="ficha" data-id="${r.id}"><span class="nm">${esc(EXM[r.id].name)}<span class="small muted"> · ${r.h.length} sesiones</span></span><span class="q row" style="gap:10px">${spark(r.v)}<span class="num small ${r.ch>0?"good":r.ch<0?"bad":""}">${nf(r.v[r.v.length-1],0)} kg${r.ch!=null?` (${sgn(r.ch,0)} %)`:""}</span></span></button>`).join("")}</div>`:`<p class="muted small" style="margin-top:8px">Aún no hay sesiones registradas.</p>`}
   <p class="hint" style="margin-top:8px">Fuerza estimada = el peso que podrías mover una vez, calculado con tus series y tu RIR. Sirve para comparar sesiones aunque cambies de peso o repeticiones.</p></div>
-  ${g.log.length?`<div class="card"><span class="lbl">Últimas sesiones</span><div class="items">${g.log.slice(-8).reverse().map(l=>{const s=sessionStats(p,l);return `<div class="item"><span class="nm">${fdate(l.date)} · ${esc(l.name)}<span class="small muted"> · ${l.min} min${l.wellness==="muy"||l.wellness==="cansado"?" · cansado":""}</span></span><span class="q small">${s.sets} series${s.prs.length?` · ${s.prs.length} mejora${s.prs.length>1?"s":""}`:""}</span></div>`;}).join("")}</div></div>`:""}
+  ${g.log.length?`<div class="card"><span class="lbl">Últimas sesiones</span><div class="items">${g.log.slice(-8).reverse().map(l=>{const s=sessionStats(p,l);return `<div class="item"><span class="nm">${fdate(l.date)} · ${esc(l.name)}<span class="small muted"> · ${minTxt(l)} min${l.wellness==="muy"||l.wellness==="cansado"?" · cansado":""}</span></span><span class="q small">${s.sets} series${s.prs.length?` · ${s.prs.length} mejora${s.prs.length>1?"s":""}`:""}</span></div>`;}).join("")}</div></div>`:""}
   ${(g.pains||[]).length?`<div class="card"><span class="lbl">Molestias registradas</span>${g.pains.slice(-6).reverse().map(x=>`<p class="small">${fdate(x.date)} · ${JOINTS[x.joint]} · ${esc(EXM[x.ex]?EXM[x.ex].name:x.ex)}</p>`).join("")}</div>`:""}
   </div>`;
 }
@@ -329,7 +329,7 @@ Object.assign(A,{
     if(!(r>0&&r<repUnit(ex)[2])){rnWarn(rEl,"Escribe "+repUnit(ex)[3]);return;}
     if(incFor(ex)&&!(w>=0&&w<1000)){rnWarn(wEl,"Escribe el peso");return;}
     try{const a=document.activeElement;if(a&&a.blur)a.blur();}catch(e){}
-    it.sets_.push({w:isNaN(w)?0:w,r,rir:UI.rnWarm?null:UI.rnRir,warm:!!UI.rnWarm});
+    it.sets_.push({w:isNaN(w)?0:w,r,rir:UI.rnWarm?null:UI.rnRir,warm:!!UI.rnWarm,ts:Date.now()});
     UI.rnW=isNaN(w)?"":w;UI.rnR="";
     if(!UI.rnWarm){
       const nWork=it.sets_.filter(s=>!s.warm).length;if(nWork>=it.sets)it.done=true;
@@ -387,7 +387,7 @@ function gymSimple(p){
   const series=prev.reduce((a,x)=>a+x.sets,0);
   const more=`<button class="btn wide" data-a="gFull" data-v="1">Plan, progreso y más opciones</button><button class="btn ghost wide" data-a="gsOpen">Cambiar días, objetivo, nivel o material</button>`;
   if(last&&UI.gsel==null)return `<div class="head"><div><h1>Entreno</h1></div></div><div class="stack">
-    <div class="hero"><span class="lbl acc">✓ Hoy ya has entrenado</span><h2 class="disp">${esc(last.name)}</h2><p class="muted">${sessionStats(p,last).sets} series en ${last.min} minutos. Guardado.</p><p>La próxima vez toca: <b>${esc(nx.name)}</b>.</p></div>
+    <div class="hero"><span class="lbl acc">✓ Hoy ya has entrenado</span><h2 class="disp">${esc(last.name)}</h2><p class="muted">${sessionStats(p,last).sets} series en ${minTxt(last)} minutos. Guardado.</p><p>La próxima vez toca: <b>${esc(nx.name)}</b>.</p></div>
     ${typeof cardioCard==="function"?cardioCard(p):""}${more}</div>`;
   return `<div class="head"><div><h1>Entreno</h1><p class="sub">${td.isDay||UI.gsel!=null?"":"Hoy es día de descanso en tu semana. Puedes entrenar igualmente."}</p></div></div>
   <div class="stack">

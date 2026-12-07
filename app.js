@@ -90,12 +90,13 @@ function _render(){
 const OB_STEPS=6;
 function obDefaults(){return {nombre:"",sexo:"H",nac:"",altura:"",peso0:"",cintura0:"",cuello:"",cadera:"",trabajo:"sentado",pasos:6000,deporte:"gimnasio",secundarios:[],plan:["gimnasio","","gimnasio","","gimnasio","",""],ciclado:false,objetivo:"perder",meta:"recomp",estilo:"equilibrada",reparto:"igual",recarga:"0",ayunoOn:false,ayunoIni:"13:00",ayunoH:8,ritmo:"normal",grasaObj:"",comidas:"4",restr:[],embarazo:false};}
 function viewOnboarding(){
+  if(!UI.ob){try{const sv=JSON.parse(localStorage.getItem("afina_ob")||"null");if(sv&&sv.d&&!Object.keys(S.profiles).length)UI.ob={step:sv.step||0,d:{...obDefaults(),...sv.d}};}catch(e){}}
   if(!UI.ob)UI.ob={step:0,d:obDefaults()};
   const {step,d}=UI.ob;const first=!Object.keys(S.profiles).length;
   const seg=(name,opts)=>`<div class="seg">${opts.map(([v,t])=>`<button type="button" class="${String(d[name])===String(v)?"on":""}" data-a="obSet" data-k="${name}" data-val="${v}">${t}</button>`).join("")}</div>`;
-  const num=(name,label,hint,st="1")=>`<label class="field"><span>${label}</span><input class="inp num" type="number" inputmode="decimal" step="${st}" name="${name}" id="ob_${name}" value="${esc(d[name])}">${hint?`<span class="hint">${hint}</span>`:""}</label>`;
+  const num=(name,label,hint,st="1")=>`<label class="field"><span>${label}</span><input class="inp num" type="text" inputmode="decimal" autocomplete="off" data-num="1" name="${name}" id="ob_${name}" value="${esc(String(d[name]??"").replace(".",","))}">${hint?`<span class="hint">${hint}</span>`:""}</label>`;
   let html="";
-  if(step===0)html=`<h2>¿Quién va a usar la app?</h2><p class="muted" style="margin:6px 0 18px">Cada persona tiene su propio perfil. Los datos se guardan solo en este dispositivo.</p>
+  if(step===0)html=`<h2>¿Quién va a usar la app?</h2><p class="muted" style="margin:6px 0 18px">Cada persona tiene su propio perfil. Los datos se guardan solo en este dispositivo.</p>${obNotice(first)}
     <div class="stack"><label class="field"><span>Nombre</span><input class="inp" name="nombre" id="ob_nombre" value="${esc(d.nombre)}" autocomplete="off"></label>
     <div class="field"><span>Sexo</span>${seg("sexo",[["H","Hombre"],["M","Mujer"]])}<span class="hint">Cambia las fórmulas de gasto y de grasa corporal.</span></div>
     <label class="field"><span>Fecha de nacimiento</span><input class="inp" type="date" name="nac" id="ob_nac" value="${esc(d.nac)}" max="${today()}"><span class="hint">La edad se recalcula sola en cada cumpleaños.</span></label></div>`;
@@ -158,7 +159,7 @@ function readOb(){
   const f=document.getElementById("obform");if(!f)return;const d=UI.ob.d;
   f.querySelectorAll("input[name]").forEach(i=>{
     if(i.name==="restr"||i.name==="dia")return;
-    if(i.type==="checkbox")d[i.name]=i.checked;else d[i.name]=i.type==="number"?(i.value===""?"":Number(i.value)):i.value.trim();
+    if(i.type==="checkbox")d[i.name]=i.checked;else if(i.type==="number"||i.dataset.num){const v=String(i.value).trim().replace(",",".").replace(/[^0-9.]/g,"");d[i.name]=v===""?"":Number(v);}else d[i.name]=i.value.trim();
   });
   const rs=[...f.querySelectorAll('input[name="restr"]')];if(rs.length)d.restr=rs.filter(x=>x.checked).map(x=>x.value);
 }
@@ -514,7 +515,7 @@ function sheetEditT(){
 
 /* ===== Perfil ===== */
 function viewPerfil(p){
-  const num=(n,l,st="1")=>`<label class="field"><span>${l}</span><input class="inp num" type="number" step="${st}" name="${n}" id="pf_${n}" value="${p[n]??""}"></label>`;
+  const num=(n,l,st="1")=>`<label class="field"><span>${l}</span><input class="inp num" type="text" inputmode="decimal" autocomplete="off" name="${n}" id="pf_${n}" value="${String(p[n]??"").replace(".",",")}"></label>`;
   const sel=(n,l,opts)=>`<label class="field"><span>${l}</span><select class="inp" name="${n}" id="pf_${n}">${opts.map(([a,b])=>`<option value="${a}" ${String(p[n])===String(a)?"selected":""}>${b}</option>`).join("")}</select></label>`;
   const others=Object.values(S.profiles).filter(x=>x.id!==p.id);
   return `<div class="head"><div><h1>Perfil</h1><p class="sub">${esc(p.nombre)} · desde el ${fdate(p.creado)}</p></div></div>
@@ -527,7 +528,7 @@ ${num("grasaObj","Grasa objetivo (%)")}
     ${NUTRI?sel("comidas","Comidas al día",Object.entries(MEAL_TXT)):""}</div>
     ${NUTRI?`<p class="hint">Al guardar se recalculan los objetivos con la fórmula. Si cambias el número de comidas, rehaz el menú de la semana.</p>`:""}
     ${UI.err?`<p class="err">${esc(UI.err)}</p>`:""}
-    <div class="row end"><button class="btn pri">${NUTRI?"Guardar y recalcular":"Guardar"}</button></div></form>
+    <div class="row end" style="gap:10px;align-items:center"><span class="small good" id="pf_saved" style="opacity:0;transition:opacity .3s">Guardado</span><button class="btn pri">${NUTRI?"Guardar y recalcular":"Guardar"}</button></div><p class="hint">Los cambios se guardan solos al salir de cada casilla.</p></form>
   ${NUTRI?"":`<div class="card stack"><span class="lbl">Tu objetivo ${infoBtn("objetivo","objetivo")}</span>${goalCards(p.meta,"goalAsk")}</div>`}
   <div class="card stack"><span class="lbl">Deporte y semana tipo</span>${sportPicker(p,"pf")}
     ${UI.pfDirty?`<div class="alert warn"><span class="dot"></span><div><b>Cambios guardados</b>${NUTRI?"Recalcula para que se apliquen a tus calorías y macros.":"Pulsa el botón para aplicarlos."}<div style="margin-top:8px"><button class="btn sm pri" data-a="recal" data-src="formula">Recalcular objetivos</button></div></div></div>`:""}</div>
@@ -596,7 +597,7 @@ const A={
   goReg:el=>{UI.regWeek=el.dataset.w;UI.view="registro";render();window.scrollTo(0,0);},
   obSet:el=>{readOb();UI.ob.d[el.dataset.k]=el.dataset.val;if(el.dataset.k==="estilo")UI.ob.d.estiloTouched=true;if(el.dataset.k==="meta"&&!UI.ob.d.estiloTouched){UI.ob.d.estilo=recStyle(el.dataset.val,UI.ob.d.deporte);if(UI.ob.d.estilo!=="keto"&&UI.ob.d.estilo!=="bajahc"&&UI.ob.d.recarga==="1"&&!UI.ob.d.recTouched)UI.ob.d.recarga="0";}if(el.dataset.k==="recarga")UI.ob.d.recTouched=true;if(el.dataset.k==="estilo"&&el.dataset.val==="keto"){UI.ob.d.reparto="igual";if(UI.ob.d.recarga==="0")UI.ob.d.recarga="1";}if(el.dataset.k==="objetivo"&&el.dataset.val==="ganar"&&UI.ob.d.ritmo==="rapido")UI.ob.d.ritmo="normal";render();},
   obBack:()=>{readOb();UI.err=null;UI.ob.step--;if(!NUTRI&&UI.ob.step===4)UI.ob.step--;render();},
-  obCancel:()=>{UI.ob=null;UI.err=null;render();},
+  obCancel:()=>{UI.ob=null;UI.err=null;try{localStorage.removeItem("afina_ob");}catch(e){}render();},
   spMain:el=>{const ns=el.dataset.ns;const d=spTarget(ns);const old=d.deporte;const id=el.dataset.id;
     d.deporte=id;d.secundarios=(d.secundarios||[]).filter(x=>x!==id);d.plan=d.plan||Array(7).fill("");
     if(!id){d.secundarios=[];d.plan=Array(7).fill("");d.ciclado=false;}
@@ -695,8 +696,8 @@ function copy(text,msg,ta){
 }
 const SUB={
   obNext:f=>{readOb();const {step,d}=UI.ob;const e=obValidate(step,d);if(e){UI.err=e;render();return;}UI.err=null;
-    if(step<OB_STEPS-1){UI.ob.step++;if(!NUTRI&&UI.ob.step===4)UI.ob.step++;render();window.scrollTo(0,0);return;}
-    const p=obToProfile(d);createProfile(p);UI.ob=null;UI.view=NUTRI?"alimentos":"entreno";UI.cat="aves";commit();toast(NUTRI?"Perfil creado. Marca ahora lo que te gusta.":"Perfil creado. Ahora prepara tu entreno.");},
+    if(step<OB_STEPS-1){UI.ob.step++;if(!NUTRI&&UI.ob.step===4)UI.ob.step++;try{localStorage.setItem("afina_ob",JSON.stringify(UI.ob));}catch(e){}render();window.scrollTo(0,0);return;}
+    const p=obToProfile(d);createProfile(p);UI.ob=null;try{localStorage.removeItem("afina_ob");}catch(e){}UI.view=NUTRI?"alimentos":"entreno";UI.cat="aves";commit();toast(NUTRI?"Perfil creado. Marca ahora lo que te gusta.":"Perfil creado. Ahora prepara tu entreno.");},
   quickWeight:f=>{const v=parseFloat(String(f.qw.value).replace(",","."));const p=P();
     if(!(v>=30&&v<=350)){toast("Revisa el peso");return;}p.weights[today()]=r1(v);commit();toast("Peso guardado");},
   checkin:f=>{const p=P();const g=n=>f[n]?f[n].value:"";const cint=parseFloat(String(g("cintura")).replace(",","."));
@@ -706,13 +707,16 @@ const SUB={
   fueraCustom:f=>{const k=+f.k.value;const l=f.l.value.trim()||"Comida fuera";if(!(k>=50&&k<=3000)){toast("Indica las calorías aproximadas");return;}setFuera(+f.dataset.m,l,k);},
   saveT:f=>{const p=P();const t={p:+f.p.value,f:+f.f.value,c:+f.c.value};if(!(t.p>=40&&t.f>=20&&t.c>=0)){toast("Revisa los valores");return;}
     t.kcal=4*t.p+9*t.f+4*t.c;logTargets(p,t,"Edición manual","manual");UI.sheet=null;commit();},
-  saveProfile:f=>{const p=P();const n=k=>+f[k].value;
-    const d={nombre:f.nombre.value.trim(),sexo:f.sexo.value,nac:f.nac.value,altura:n("altura"),cuello:n("cuello"),cadera:f.cadera?n("cadera"):p.cadera,trabajo:f.trabajo.value,pasos:n("pasos"),grasaObj:n("grasaObj"),comidas:f.comidas.value};
-    if(!d.nombre||!d.nac||ageFrom(d.nac)<18||!(d.altura>=120&&d.altura<=230)||!(d.cuello>=25)){UI.err="Revisa nombre, fecha de nacimiento (18 años o más), altura y cuello.";render();return;}
-    if(d.sexo==="M"&&!(d.cadera>=60)){UI.err="Para mujer hace falta la medida de cadera.";render();return;}
+  saveProfile:(f,quiet)=>{const p=P();const n=k=>{if(!f[k])return p[k];const v=String(f[k].value).trim().replace(",",".").replace(/[^0-9.]/g,"");return v===""?"":+v;};const val=(k,dv)=>f[k]?f[k].value:dv;
+    const d={nombre:String(val("nombre",p.nombre)).trim(),sexo:val("sexo",p.sexo),nac:val("nac",p.nac),altura:n("altura"),cuello:n("cuello"),cadera:n("cadera"),trabajo:val("trabajo",p.trabajo),pasos:n("pasos"),grasaObj:n("grasaObj"),comidas:val("comidas",p.comidas)};
+    if(!d.nombre||!d.nac||ageFrom(d.nac)<18||!(d.altura>=120&&d.altura<=230)){if(quiet)return;UI.err="Revisa nombre, fecha de nacimiento (18 años o más) y altura.";render();return;}
+    if(NUTRI&&!(d.cuello>=25)){if(quiet)return;UI.err="Para calcular la grasa corporal hace falta la medida del cuello.";render();return;}
+    if(NUTRI&&d.sexo==="M"&&!(d.cadera>=60)){if(quiet)return;UI.err="Para mujer hace falta la medida de cadera.";render();return;}
 
     UI.pfDirty=false;
-    UI.err=null;Object.assign(p,d);syncGoal(p);const t=computeTargets(p);logTargets(p,t,"Cambio de perfil","recal");commit();toast(`Guardado. Objetivo: ${p.targets.kcal} kcal`);}
+    UI.err=null;Object.assign(p,d);syncGoal(p);const t=computeTargets(p);logTargets(p,t,"Cambio de perfil","recal");
+    if(quiet){save();const el=document.getElementById("pf_saved");if(el){el.textContent="Guardado";el.style.opacity=1;setTimeout(()=>{el.style.opacity=0;},1500);}return;}
+    commit();toast(NUTRI?`Guardado. Objetivo: ${p.targets.kcal} kcal`:"Perfil guardado");}
 };
 function sheetDieta(){
   const p=P();const ay=p.ayuno&&p.ayuno.on;
@@ -773,3 +777,19 @@ document.addEventListener("change",e=>{const el=e.target.closest("[data-c]");if(
 document.addEventListener("input",e=>{const el=e.target.closest('[data-c="search"]');if(el)CHG.search(el);});
 document.addEventListener("submit",e=>{const f=e.target.closest("[data-s]");if(!f)return;e.preventDefault();SUB[f.dataset.s](f);});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&UI.sheet){UI.sheet=null;render();}});
+
+/* Avisos del alta: iPhone (Safari y la app instalada no comparten datos) y restaurar una copia */
+function obNotice(first){if(!first)return "";
+  const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+  const inst=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone;
+  let h="";
+  if(ios&&!inst)h+=`<div class="alert warn" style="margin-bottom:14px"><span class="dot"></span><div><b>Antes de empezar, instálala</b>En iPhone, lo que guardes aquí en Safari no pasa a la app de la pantalla de inicio. Pulsa compartir, «Añadir a pantalla de inicio», abre Afina desde ese icono y crea ahí tu perfil.</div></div>`;
+  h+=UI.obRest?`<div class="card stack" style="margin-bottom:14px"><span class="lbl">Restaurar una copia</span><p class="small muted">Elige el archivo de tu copia o pega el texto.</p>
+    <input type="file" accept=".txt,.json,text/plain,application/json" id="bk_file" data-c="bkFile" class="inp"><textarea class="inp" id="bk_in" placeholder="Pega aquí la copia">${esc(UI.bkIn||"")}</textarea>
+    ${UI.confirm==="import"?`<div class="row" style="gap:8px"><button type="button" class="btn pri" data-a="doImport" data-mode="replace">Restaurar</button><button type="button" class="btn ghost" data-a="cancelConfirm">Cancelar</button></div>`:`<button type="button" class="btn" data-a="checkImport">Restaurar copia</button>`}</div>`
+    :`<p class="small" style="margin:-8px 0 14px"><button type="button" class="linklike" data-a="obRest">¿Ya tenías datos? Restaurar una copia</button></p>`;
+  return h;}
+A.obRest=()=>{UI.obRest=true;render();};
+
+/* el perfil se guarda solo al cambiar una casilla, sin tener que pulsar Guardar */
+document.addEventListener("change",e=>{const f=e.target&&e.target.closest&&e.target.closest('form[data-s="saveProfile"]');if(!f)return;try{SUB.saveProfile(f,true);}catch(x){}});
