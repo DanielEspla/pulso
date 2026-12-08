@@ -45,20 +45,22 @@ try{Object.values(S.profiles||{}).forEach(pr=>{const g=pr.gym;if(!g||!g.log)retu
 function minTxt(l){return (l.est?"~":"")+l.min;}
 A.sesMin=el=>{const p=P();const g=G(p);const l=g.log.find(x=>x.id===el.dataset.id);if(!l)return;const v=prompt("¿Cuántos minutos duró la sesión?",String(l.min||""));if(v==null)return;const n=parseInt(String(v).replace(/[^0-9]/g,""),10);if(!(n>0&&n<600)){toast("Pon los minutos, por ejemplo 55");return;}l.min=n;delete l.est;commit();toast("Duración corregida");};
 
-/* iPhone: al tocar peso o repeticiones, que las casillas y el botón Guardar queden a la vista por encima del teclado */
+/* iPhone: al tocar peso o repeticiones, se coloca la casilla a la vista UNA vez (sin volver a forzar la posición,
+   para poder desplazar la pantalla libremente) y aparece un botón Guardar serie pegado encima del teclado */
 function keepInView(el){try{
   const vv=window.visualViewport;const top0=vv?vv.offsetTop:0,h=vv?vv.height:window.innerHeight;
-  const box=el.closest(".entry")||el.closest(".field")||el;const btn=document.querySelector('[data-a="addSet"]');
   const rb=document.getElementById("restbar");const head=rb?rb.getBoundingClientRect().bottom+8:12;
-  const r=box.getBoundingClientRect();const b=btn&&box.contains(btn)?btn.getBoundingClientRect():(btn?btn.getBoundingClientRect():r);
-  const fr=el.getBoundingClientRect();
-  const visTop=top0+Math.max(0,head-top0),visBot=top0+h-12;
-  let dy=0;
-  const want=Math.max(r.bottom,b.bottom);
-  if(want>visBot)dy=want-visBot;
-  if(fr.top-dy<visTop)dy=fr.top-visTop;
-  if(fr.bottom-dy>visBot)dy=fr.bottom-visBot;
-  if(Math.abs(dy)>4)window.scrollBy({top:dy,behavior:"smooth"});
+  const fr=el.getBoundingClientRect();const visTop=Math.max(top0,head),visBot=top0+h-70;
+  let dy=0;if(fr.bottom>visBot)dy=fr.bottom-visBot;else if(fr.top<visTop)dy=fr.top-visTop;
+  if(Math.abs(dy)>4)window.scrollBy(0,dy);
 }catch(x){}}
-document.addEventListener("focusin",e=>{const t=e.target;if(!t||!/^(rn_w|rn_r|rn_t)$/.test(t.id))return;setTimeout(()=>keepInView(t),320);setTimeout(()=>keepInView(t),650);});
-if(window.visualViewport)window.visualViewport.addEventListener("resize",()=>{const a=document.activeElement;if(a&&/^(rn_w|rn_r|rn_t)$/.test(a.id))keepInView(a);});
+const RN_IDS=/^(rn_w|rn_r|rn_t)$/;
+function kbSaveBar(){let b=document.getElementById("kbsave");const a=document.activeElement;const on=a&&RN_IDS.test(a.id)&&document.querySelector('[data-a="addSet"]');
+  if(!on){if(b)b.style.display="none";return;}
+  if(!b){b=document.createElement("div");b.id="kbsave";b.className="kbsave";b.innerHTML='<button type="button" class="btn pri wide">Guardar serie</button>';document.body.appendChild(b);
+    const btn=b.firstChild;btn.addEventListener("pointerdown",e=>e.preventDefault());btn.addEventListener("click",()=>{const t=document.querySelector('[data-a="addSet"]');if(t)t.click();});}
+  const vv=window.visualViewport;const bottom=vv?Math.max(0,window.innerHeight-(vv.offsetTop+vv.height)):0;
+  b.style.bottom=bottom+"px";b.style.display="block";}
+document.addEventListener("focusin",e=>{const t=e.target;if(!t||!RN_IDS.test(t.id))return;setTimeout(()=>{keepInView(t);kbSaveBar();},350);kbSaveBar();});
+document.addEventListener("focusout",()=>setTimeout(kbSaveBar,60));
+if(window.visualViewport){window.visualViewport.addEventListener("resize",kbSaveBar);window.visualViewport.addEventListener("scroll",kbSaveBar);}
