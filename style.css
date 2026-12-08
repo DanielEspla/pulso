@@ -476,3 +476,6 @@ html.sheet-open .restbar,html.sheet-open .restph{display:none}
 .kbsave .btn{min-height:46px}
 
 .kbrest{display:none;text-align:center;font-weight:700;font-size:1rem;margin-bottom:6px;color:var(--accent-t,var(--accent))}
+
+.bnav{bottom:var(--vvb,0px)}
+@media (max-width:899px){.restbar{top:calc(var(--vvt,0px) + 8px + env(safe-area-inset-top,0px))}}
