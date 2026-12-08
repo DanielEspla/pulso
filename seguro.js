@@ -57,10 +57,15 @@ function keepInView(el){try{
 const RN_IDS=/^(rn_w|rn_r|rn_t)$/;
 function kbSaveBar(){let b=document.getElementById("kbsave");const a=document.activeElement;const on=a&&RN_IDS.test(a.id)&&document.querySelector('[data-a="addSet"]');
   if(!on){if(b)b.style.display="none";return;}
-  if(!b){b=document.createElement("div");b.id="kbsave";b.className="kbsave";b.innerHTML='<button type="button" class="btn pri wide">Guardar serie</button>';document.body.appendChild(b);
-    const btn=b.firstChild;btn.addEventListener("pointerdown",e=>e.preventDefault());btn.addEventListener("click",()=>{const t=document.querySelector('[data-a="addSet"]');if(t)t.click();});}
+  if(!b){b=document.createElement("div");b.id="kbsave";b.className="kbsave";b.innerHTML='<span class="kbrest" id="kb_rest"></span><button type="button" class="btn pri wide">Guardar serie</button>';document.body.appendChild(b);
+    const btn=b.querySelector("button");btn.addEventListener("pointerdown",e=>e.preventDefault());btn.addEventListener("click",()=>{const t=document.querySelector('[data-a="addSet"]');if(t)t.click();});}
   const vv=window.visualViewport;const bottom=vv?Math.max(0,window.innerHeight-(vv.offsetTop+vv.height)):0;
   b.style.bottom=bottom+"px";b.style.display="block";}
 document.addEventListener("focusin",e=>{const t=e.target;if(!t||!RN_IDS.test(t.id))return;setTimeout(()=>{keepInView(t);kbSaveBar();},350);kbSaveBar();});
 document.addEventListener("focusout",()=>setTimeout(kbSaveBar,60));
 if(window.visualViewport){window.visualViewport.addEventListener("resize",kbSaveBar);window.visualViewport.addEventListener("scroll",kbSaveBar);}
+
+/* con el teclado abierto, el descanso se muestra dentro de la barra de Guardar (arriba se oculta) */
+setInterval(()=>{const el=document.getElementById("kb_rest");if(!el)return;const b=document.getElementById("kbsave");if(!b||b.style.display==="none")return;
+  const r=UI.rest;const left=r&&r.until?Math.max(0,Math.ceil((r.until-Date.now())/1000)):0;
+  el.textContent=left>0?`Descanso ${Math.floor(left/60)}:${pad(left%60)}`:"";el.style.display=left>0?"block":"none";},250);

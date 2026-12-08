@@ -462,7 +462,7 @@ ol.simple-ex li span{display:block}
 
 html.kb .bnav,html.kb .upd{display:none}
 
-html.kb .restbar{padding:6px 12px}html.kb .restbar b{font-size:1.2rem;display:inline;margin-left:6px}html.kb .restbar .lbl{display:inline}html.kb .restbar .row{display:none}
+html.kb .restbar,html.kb .restph{display:none!important}
 
 /* descanso fijo arriba mientras recorres la página (en móvil); oculto con una ficha abierta */
 @media (max-width:899px){
@@ -474,3 +474,5 @@ html.sheet-open .restbar,html.sheet-open .restph{display:none}
 
 .kbsave{display:none;position:fixed;left:0;right:0;z-index:60;padding:8px 12px;background:var(--surface);border-top:1px solid var(--line)}
 .kbsave .btn{min-height:46px}
+
+.kbrest{display:none;text-align:center;font-weight:700;font-size:1rem;margin-bottom:6px;color:var(--accent-t,var(--accent))}
