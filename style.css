@@ -461,3 +461,5 @@ ol.simple-ex li span{display:block}
 .toast.top{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
 
 html.kb .bnav,html.kb .upd{display:none}
+
+html.kb .restbar{padding:6px 12px}html.kb .restbar b{font-size:1.2rem;display:inline;margin-left:6px}html.kb .restbar .lbl{display:inline}html.kb .restbar .row{display:none}

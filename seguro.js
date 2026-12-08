@@ -44,3 +44,21 @@ A.errClear=()=>{localStorage.removeItem(ERR_KEY);render();};
 try{Object.values(S.profiles||{}).forEach(pr=>{const g=pr.gym;if(!g||!g.log)return;let ch=false;g.log.forEach(l=>{if(!(l.min>=1)){l.min=estMinutes(l.exs);l.est=true;ch=true;}});if(ch)save();});}catch(e){}
 function minTxt(l){return (l.est?"~":"")+l.min;}
 A.sesMin=el=>{const p=P();const g=G(p);const l=g.log.find(x=>x.id===el.dataset.id);if(!l)return;const v=prompt("¿Cuántos minutos duró la sesión?",String(l.min||""));if(v==null)return;const n=parseInt(String(v).replace(/[^0-9]/g,""),10);if(!(n>0&&n<600)){toast("Pon los minutos, por ejemplo 55");return;}l.min=n;delete l.est;commit();toast("Duración corregida");};
+
+/* iPhone: al tocar peso o repeticiones, que las casillas y el botón Guardar queden a la vista por encima del teclado */
+function keepInView(el){try{
+  const vv=window.visualViewport;const top0=vv?vv.offsetTop:0,h=vv?vv.height:window.innerHeight;
+  const box=el.closest(".entry")||el.closest(".field")||el;const btn=document.querySelector('[data-a="addSet"]');
+  const rb=document.getElementById("restbar");const head=rb?rb.getBoundingClientRect().bottom+8:12;
+  const r=box.getBoundingClientRect();const b=btn&&box.contains(btn)?btn.getBoundingClientRect():(btn?btn.getBoundingClientRect():r);
+  const fr=el.getBoundingClientRect();
+  const visTop=top0+Math.max(0,head-top0),visBot=top0+h-12;
+  let dy=0;
+  const want=Math.max(r.bottom,b.bottom);
+  if(want>visBot)dy=want-visBot;
+  if(fr.top-dy<visTop)dy=fr.top-visTop;
+  if(fr.bottom-dy>visBot)dy=fr.bottom-visBot;
+  if(Math.abs(dy)>4)window.scrollBy({top:dy,behavior:"smooth"});
+}catch(x){}}
+document.addEventListener("focusin",e=>{const t=e.target;if(!t||!/^(rn_w|rn_r|rn_t)$/.test(t.id))return;setTimeout(()=>keepInView(t),320);setTimeout(()=>keepInView(t),650);});
+if(window.visualViewport)window.visualViewport.addEventListener("resize",()=>{const a=document.activeElement;if(a&&/^(rn_w|rn_r|rn_t)$/.test(a.id))keepInView(a);});
