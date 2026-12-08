@@ -17,7 +17,7 @@ function recoverUI(e,where){
 const _renderOrig=render;
 function _renderSafe(){try{_renderOrig();}catch(e){errLog(e,"render");try{UI.sheet=null;UI.confirm=null;UI.tg=null;UI.pg=null;UI.gsum=null;_renderOrig();}catch(e2){errLog(e2,"render2");
   const root=document.getElementById("app");if(root)root.innerHTML=`<main class="main"><div class="card stack" style="margin-top:40px"><h2>Algo ha fallado</h2><p>Tus datos están guardados. Pulsa para volver a cargar la app.</p><button class="btn pri wide" onclick="location.reload()">Volver a cargar</button></div></main>`;}}}
-render=function(){_renderSafe();};
+render=function(){_renderSafe();try{document.documentElement.classList.toggle("sheet-open",!!UI.sheet);}catch(e){}};
 window.addEventListener("error",e=>{if(!e||!e.message||/Script error/i.test(e.message))return;recoverUI(e.error||e,"error");});
 window.addEventListener("unhandledrejection",e=>{recoverUI(e,"promise");});
 /* informe para enviar si algo vuelve a pasar */
