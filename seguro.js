@@ -26,9 +26,19 @@ displayCard=function(){const l=errList();return _displayCardErr()+(l.length?`<di
 A.errSend=()=>{const txt="Informe de fallos de Afina\n"+errList().map(x=>`${x.t} [${x.ver}] ${x.w} vista=${x.v}/${x.pg} entrenando=${x.dr}\n  ${x.m}\n  ${x.s}`).join("\n");
   if(navigator.share)navigator.share({title:"Informe de fallos de Afina",text:txt}).catch(()=>{});else{try{navigator.clipboard.writeText(txt);toast("Informe copiado");}catch(e){}}};
 A.errClear=()=>{localStorage.removeItem(ERR_KEY);render();};
-/* iPhone: al cerrar el teclado, a veces la pantalla se queda desplazada y los toques no caen donde deben */
-document.addEventListener("focusout",e=>{const t=e.target;if(!t||!/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))return;
-  setTimeout(()=>{const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))return;try{window.scrollTo(window.scrollX,window.scrollY);document.body.style.transform="translateZ(0)";requestAnimationFrame(()=>{document.body.style.transform="";});}catch(x){}},80);});
+/* iPhone: con el teclado abierto se oculta la barra de abajo (si no, se queda flotando sobre las casillas);
+   al cerrarlo, un pequeño desplazamiento obliga al iPhone a recolocar la pantalla */
+(function(){
+  const isField=t=>t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&!/^(checkbox|radio|file|button|submit)$/i.test(t.type||"");
+  const root=document.documentElement;let closeT=null;
+  const nudge=()=>{try{const y=window.scrollY;window.scrollTo(window.scrollX,y+1);window.scrollTo(window.scrollX,y);}catch(x){}};
+  const setKb=on=>{if(on){clearTimeout(closeT);root.classList.add("kb");}else{clearTimeout(closeT);closeT=setTimeout(()=>{if(isField(document.activeElement))return;root.classList.remove("kb");nudge();setTimeout(nudge,250);},120);}};
+  document.addEventListener("focusin",e=>{if(isField(e.target))setKb(true);});
+  document.addEventListener("focusout",e=>{if(isField(e.target))setKb(false);});
+  const vv=window.visualViewport;if(vv){let last=vv.height;vv.addEventListener("resize",()=>{const h=vv.height;if(h>last+120&&!isField(document.activeElement)){root.classList.remove("kb");nudge();}last=h;});}
+  window.addEventListener("pageshow",()=>{root.classList.remove("kb");document.body.style.transform="";nudge();});
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){root.classList.remove("kb");document.body.style.transform="";nudge();}});
+})();
 
 /* Sesiones guardadas sin duración (antiguas o importadas de PULSO): se estiman una vez por las series */
 try{Object.values(S.profiles||{}).forEach(pr=>{const g=pr.gym;if(!g||!g.log)return;let ch=false;g.log.forEach(l=>{if(!(l.min>=1)){l.min=estMinutes(l.exs);l.est=true;ch=true;}});if(ch)save();});}catch(e){}

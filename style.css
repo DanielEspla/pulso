@@ -459,3 +459,5 @@ ol.simple-ex li span{display:block}
 .bad-inp{border-color:var(--bad,#d55)!important;box-shadow:0 0 0 3px rgba(213,85,85,.25)}
 .rnwarn{display:none;margin:6px 0;padding:8px 12px;border-radius:10px;background:rgba(213,85,85,.15);color:var(--ink);font-weight:600;font-size:.92rem}
 .toast.top{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+
+html.kb .bnav,html.kb .upd{display:none}
