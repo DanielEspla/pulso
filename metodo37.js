@@ -80,3 +80,38 @@ A.addSet=()=>{
   if(it.sets_.filter(x=>!x.warm).length<it.sets&&UI.rest){UI.rest={until:Date.now()+T37_REST*1000,total:T37_REST,label:"Descanso entre bloques 3/7"};}
   UI.rnR="";save();render();
 };
+/* Que también salga en planes cortos (p. ej. cuerpo completo 3 días): si una sesión no tiene ningún ejercicio apto,
+   se añade al final un aislamiento de hombro o brazo (o de pierna si no hay material) para hacerlo en 3/7. */
+const T37_PATS=["elev_lateral","biceps","triceps","deltoide_post","aperturas","ext_rodilla","flex_rodilla","gemelo"];
+function addT37Slots(p){
+  const g=G(p);if(!g.plan||!t37Level(p))return false;
+  const s=g.setup;const budget=(s.duracion||60)*0.88;const used={};let changed=false;
+  g.plan.sessions.forEach(ses=>ses.slots.forEach(sl=>{used[sl.ex]=(used[sl.ex]||0)+1;}));
+  g.plan.sessions.forEach((ses,si)=>{
+    if(ses.slots.some(sl=>!sl.ss&&t37OK(p,EXM[sl.ex],sl)))return;
+    const have=new Set(ses.slots.map(sl=>EXM[sl.ex]&&EXM[sl.ex].pat));
+    const pats=[...T37_PATS.slice(si%3),...T37_PATS.slice(0,si%3)].filter(x=>!have.has(x));
+    for(const pat of pats){
+      const c=EX.filter(e=>!e.imported&&e.pat===pat&&!exBlocked(p,e)&&t37OK(p,e,{}));
+      if(!c.length)continue;
+      const slot={p:pat,sets:2};const best=c.map(e=>({e,sc:scoreEx(p,e,slot,used)})).sort((a,b)=>b.sc-a.sc)[0].e;
+      ses.slots.push({...slot,ex:best.id,t37x:1});used[best.id]=(used[best.id]||0)+1;changed=true;
+      /* si se pasa de tiempo, quita series a los compuestos secundarios sin bajar del mínimo */
+      let guard=0;
+      while(listMinutes(p,ses.slots)>budget+4&&guard++<10){
+        const c2=ses.slots.slice().reverse().find(x=>!x.main&&!x.t37x&&x.sets>minSets(s.nivel,x));
+        if(!c2)break;c2.sets--;
+      }
+      break;
+    }
+  });
+  g.plan.t37x=1;return changed;
+}
+const _buildGymPlan37=buildGymPlan;
+buildGymPlan=function(p){const r=_buildGymPlan37(p);try{addT37Slots(p);}catch(e){}return r;};
+/* Planes ya creados: se completan una vez */
+const _render37=render;
+render=function(){
+  try{const p=S&&S.profiles&&P&&P();const g=p&&p.gym;if(g&&g.plan&&!g.plan.t37x&&!g.draft&&t37Level(p)){if(addT37Slots(p))save();}}catch(e){}
+  return _render37.apply(this,arguments);
+};
