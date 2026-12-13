@@ -11,7 +11,7 @@ function lgTons(p){return lgSessions(p).reduce((a,s)=>a+s.exs.filter(x=>!isDist(
 function lgRecords(p){
   const best={},list=[];
   lgSessions(p).forEach(s=>s.exs.forEach(x=>{
-    if(isDist(x.ex))return;const ws=x.sets.filter(t=>!t.warm&&t.r>0&&t.w>0);if(!ws.length)return;
+    if(isDist(x.ex))return;const ws=x.sets.filter(t=>!t.warm&&!t.t37&&t.r>0&&t.w>0);if(!ws.length)return;
     const b=Math.max(...ws.map(t=>e1rm(t.w,t.r,t.rir)));
     if(best[x.ex]!=null&&b>best[x.ex]*1.005)list.push({ex:x.ex,date:s.date,b,pb:best[x.ex]});
     if(best[x.ex]==null||b>best[x.ex])best[x.ex]=b;

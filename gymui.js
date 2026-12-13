@@ -3,7 +3,7 @@ I.dumb='<path d="M6.5 6.5v11M17.5 6.5v11M3 9.5v5M21 9.5v5M6.5 12h11"/>';
 I.swap='<path d="M7 4 3 8l4 4"/><path d="M3 8h14"/><path d="m17 20 4-4-4-4"/><path d="M21 16H7"/>';
 I.info='<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>';
 const PRIO_OPTS=["pecho","dorsal","hombro_lat","biceps","triceps","cuadriceps","isquios","gluteo","gemelo","abdomen"];
-const repTxt=x=>x.lo===30?`${x.lo}-${x.hi} s`:`${x.lo}-${x.hi} reps`;
+const repTxt=x=>x.tech==="t37"?"3-4-5-6-7 reps":x.lo===30?`${x.lo}-${x.hi} s`:`${x.lo}-${x.hi} reps`;
 const kg=w=>w==null||w===""?"—":nf(w,w%1?1:0)+" kg";
 const restTxt=s=>s>=120?`${nf(s/60,s%60?1:0)} min`:`${s} s`;
 
@@ -35,7 +35,7 @@ function viewGymSetup(p){
     <label class="chk"><input type="checkbox" data-c="gsSup" id="gs_sup" ${d.supers?"checked":""}><span>Superseries<br><span class="hint">Empareja algunos ejercicios: una serie de uno, pasas al otro y descansas al terminar la pareja. Ahorra tiempo, pero cambias de ejercicio en mitad. Apagado: haces cada ejercicio entero con su descanso.</span></span></label>
     <label class="chk"><input type="checkbox" data-c="gsSnd" id="gs_snd" ${typeof snd==="function"&&snd()?"checked":""}><span>Sonido al acabar el descanso<br><span class="hint">Pitido y vibración cuando termina el descanso. Solo suena con la pantalla encendida. Es un ajuste de este móvil.</span></span></label>
     <label class="chk"><input type="checkbox" data-c="gsWake" id="gs_wake" ${typeof wakeOn==="function"&&wakeOn()?"checked":""}><span>Mantener la pantalla encendida en la sesión<br><span class="hint">Así el aviso del descanso no se pierde con la pantalla apagada. Gasta algo más de batería. Es un ajuste de este móvil.</span></span></label>
-    ${d.nivel!=="principiante"?`<label class="chk"><input type="checkbox" data-c="gsTec" id="gs_tec" ${d.tecnicas?"checked":""}><span>Técnicas de intensidad ${infoBtn("tecnicas","técnicas de intensidad")}<br><span class="hint">Rest-pause, descendentes, parciales y series top en la última serie. Más estímulo sin alargar la sesión.</span></span></label>`:""}</div>`;}
+    ${d.nivel!=="principiante"?`<label class="chk"><input type="checkbox" data-c="gsTec" id="gs_tec" ${d.tecnicas?"checked":""}><span>Técnicas de intensidad ${infoBtn("tecnicas","técnicas de intensidad")}<br><span class="hint">Rest-pause, descendentes, parciales, series top y método 3/7 en un ejercicio de máquina o aislamiento. Más estímulo sin alargar la sesión.</span></span></label>`:""}</div>`;}
   if(step===1)h=`<h2>Cuándo entrenas</h2><p class="muted" style="margin:6px 0 18px">Los días que marques serán días de gimnasio en tu semana tipo y en tu dieta.</p>
     <div class="stack"><div class="field"><span>Días de gimnasio</span><div class="dchips">${DIAS.map((x,i)=>`<button type="button" class="dch ${d.dias.includes(i)?"on":""}" data-a="gsDay" data-i="${i}">${i===2?"X":x[0]}</button>`).join("")}</div><span class="hint">${d.dias.length} día${d.dias.length===1?"":"s"}: ${d.dias.length?SPLIT_TXT[Math.min(6,d.dias.length)]:"elige al menos uno"}. Deja al menos un día entre sesiones cuando puedas.</span>${d.dias.length?`<span class="hint"><b>Cómo quedará la tabla:</b> ${SPLIT_WHY[Math.min(6,d.dias.length)]}</span>`:""}${g.plan&&g.setup&&d.dias.length!==g.setup.dias.length?`<span class="hint"><b>Se rehará la tabla</b> (de ${g.plan.sessions.length} a ${Math.min(6,d.dias.length)} sesiones). La actual queda guardada en «Planes anteriores».</span>`:""}</div>
     <div class="field"><span>Tiempo por sesión</span>${seg("duracion",DURACIONES.map(m=>[m,m+" min"]))}</div>
@@ -123,7 +123,7 @@ function viewRunner(p){
     ${plateauBox(p,it)}
     <p class="sug ${sg.act||""}">${esc(sg.txt)}</p>
     ${warmupBox(p,it,sg)}
-    ${it.sets_.length?`<div class="sets">${it.sets_.map((s,i)=>`<div class="setrow ${s.warm?"warm":""}"><span>${s.bilbo?"Bilbo":s.warm?"Aprox.":"Serie "+(it.sets_.slice(0,i+1).filter(x=>!x.warm).length)}</span><b class="num">${s.w?kg(s.w)+" × ":""}${s.r}${ex.rep==="s"?" s":ex.rep==="m"?" m":""}${s.t?" · "+runFmt(s.t)+(ex.rep==="m"?" ("+paceTxt(s.t,s.r)+")":""):""}</b><span class="muted small">${s.warm||ex.rep==="m"?"":"RIR "+(s.rir>=3?"3+":s.rir)}</span><button class="btn ghost sm" data-a="delSet" data-i="${i}" aria-label="Borrar serie">${ic("x",'width="15"')}</button></div>`).join("")}</div>`:""}
+    ${it.sets_.length?`<div class="sets">${it.sets_.map((s,i)=>`<div class="setrow ${s.warm?"warm":""}"><span>${s.bilbo?"Bilbo":s.t37?"Bloque "+(it.sets_.slice(0,i+1).filter(x=>x.t37).length)+" (3/7)":s.warm?"Aprox.":"Serie "+(it.sets_.slice(0,i+1).filter(x=>!x.warm).length)}</span><b class="num">${s.w?kg(s.w)+" × ":""}${s.r}${ex.rep==="s"?" s":ex.rep==="m"?" m":""}${s.t?" · "+runFmt(s.t)+(ex.rep==="m"?" ("+paceTxt(s.t,s.r)+")":""):""}</b><span class="muted small">${s.warm||ex.rep==="m"?"":"RIR "+(s.rir>=3?"3+":s.rir)}</span><button class="btn ghost sm" data-a="delSet" data-i="${i}" aria-label="Borrar serie">${ic("x",'width="15"')}</button></div>`).join("")}</div>`:""}
     ${prevSetHint(p,it)}
     <div class="entry">
       <label class="field"><span>Peso (kg)</span><input class="inp num big-inp" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" id="rn_w" data-i="rnW" value="${UI.rnW??""}" placeholder="${sg.w??"kg"}"></label>

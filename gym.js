@@ -204,8 +204,8 @@ function restFor(p,ex,slot){
 /* ---- Historial y progresión ---- */
 const e1rm=(w,r,rir)=>w>0?w*(1+((r||0)+(rir||0))/30):0;
 function exHistory(p,exId){
-  return (G(p).log||[]).filter(s=>s.exs.some(e=>e.ex===exId&&e.sets.some(x=>!x.warm&&x.r>0)))
-    .map(s=>({date:s.date,sets:s.exs.find(e=>e.ex===exId).sets.filter(x=>!x.warm&&x.r>0)}));
+  return (G(p).log||[]).filter(s=>s.exs.some(e=>e.ex===exId&&e.sets.some(x=>!x.warm&&!x.t37&&x.r>0)))
+    .map(s=>({date:s.date,sets:s.exs.find(e=>e.ex===exId&&e.sets.some(x=>!x.warm&&!x.t37&&x.r>0)).sets.filter(x=>!x.warm&&!x.t37&&x.r>0)}));
 }
 function bestE1(sets){return Math.max(0,...sets.map(s=>e1rm(s.w,s.r,s.rir)));}
 function incFor(ex){return ex.inc==null?2.5:ex.inc;}
@@ -306,8 +306,8 @@ function sessionStats(p,entry){
   let sets=0,vol=0;const prs=[];
   entry.exs.forEach(x=>{
     const ws=x.sets.filter(s=>!s.warm);sets+=ws.length;if(isDist(x.ex))return;vol+=ws.reduce((a,s)=>a+(s.w||0)*s.r,0);
-    const prev=(G(p).log||[]).filter(l=>l.id!==entry.id&&l.date<=entry.date).flatMap(l=>l.exs.filter(e=>e.ex===x.ex).flatMap(e=>e.sets.filter(s=>!s.warm)));
-    const b=bestE1(ws),pb=bestE1(prev);
+    const prev=(G(p).log||[]).filter(l=>l.id!==entry.id&&l.date<=entry.date).flatMap(l=>l.exs.filter(e=>e.ex===x.ex).flatMap(e=>e.sets.filter(s=>!s.warm&&!s.t37)));
+    const b=bestE1(ws.filter(s=>!s.t37)),pb=bestE1(prev);
     if(prev.length&&b>pb*1.005)prs.push({ex:x.ex,b,pb});
   });
   return {sets,vol:Math.round(vol),prs};
@@ -349,8 +349,8 @@ function autoPerf(p,ws){
   const ch=[];
   const ids=new Set(inW.flatMap(l=>l.exs.map(e=>e.ex)).filter(id=>!isDist(id)));
   ids.forEach(id=>{
-    const a=bestE1(inW.flatMap(l=>l.exs.filter(e=>e.ex===id).flatMap(e=>e.sets.filter(s=>!s.warm))));
-    const b=bestE1(before.flatMap(l=>l.exs.filter(e=>e.ex===id).flatMap(e=>e.sets.filter(s=>!s.warm))));
+    const a=bestE1(inW.flatMap(l=>l.exs.filter(e=>e.ex===id).flatMap(e=>e.sets.filter(s=>!s.warm&&!s.t37))));
+    const b=bestE1(before.flatMap(l=>l.exs.filter(e=>e.ex===id).flatMap(e=>e.sets.filter(s=>!s.warm&&!s.t37))));
     if(a>0&&b>0)ch.push((a-b)/b*100);
   });
   if(ch.length<2)return null;
