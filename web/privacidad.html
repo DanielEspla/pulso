@@ -16,7 +16,7 @@ p,li{color:var(--muted)}ul{padding-left:20px}.top{display:flex;justify-content:s
 </style></head><body><div class="wrap">
 <div class="top"><a href="web">← Afina</a><a href="./">Abrir la app</a></div>
 <h1>Privacidad</h1>
-<p>Resumen: Afina no tiene cuentas ni guarda tus datos en ningún servidor. Lo que escribes se queda en tu dispositivo. Solo sale algo de él si activas el asistente con IA, y solo lo necesario para responderte.</p>
+<p>Resumen: Afina no tiene cuentas ni guarda tus datos en ningún servidor. Lo que escribes se queda en tu dispositivo. Solo sale algo de él si usas el asistente con IA o la foto del plato, y solo lo necesario para responderte.</p>
 
 <h2>Qué datos usa la app</h2>
 <p>Los que tú introduces para que funcione: nombre o apodo, sexo, fecha de nacimiento, altura, peso y medidas, tus entrenamientos, marcas y molestias, y, si activas la parte de dieta, tus comidas y preferencias.</p>
@@ -34,6 +34,7 @@ p,li{color:var(--muted)}ul{padding-left:20px}.top{display:flex;justify-content:s
 <li><b>Tipografías:</b> las fuentes se descargan de Google Fonts, así que tu navegador hace una petición a Google al cargar la app.</li>
 <li><b>Vídeos:</b> los enlaces de técnica abren una búsqueda en YouTube solo si los pulsas. A partir de ahí se aplican las condiciones de YouTube.</li>
 <li><b>Asistente con IA (opcional, apagado de serie):</b> si lo activas en Más, cada pregunta se envía junto a un resumen de tu entreno (edad, altura, peso, nivel, material, molestias, plan y últimas sesiones; nunca tu nombre ni tus fotos) a Cloudflare Workers AI para generar la respuesta. Afina no guarda las conversaciones. Cloudflare declara que no conserva ese contenido más allá de lo necesario para responder y que no lo usa para entrenar modelos. Puedes desactivarlo cuando quieras.</li>
+<li><b>Foto del plato (opcional):</b> si pulsas «Calcular con una foto», esa foto y la nota que escribas se envían a Cloudflare Workers AI para estimar las calorías. La foto no se guarda en la app ni en el servidor de Afina. Cloudflare declara que no conserva ese contenido más allá de lo necesario para responder y que no lo usa para entrenar modelos.</li>
 <li><b>Compartir:</b> si compartes una sesión o una copia, se usa el menú de compartir de tu móvil y eres tú quien elige el destino.</li>
 </ul>
 
