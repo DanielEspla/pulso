@@ -226,15 +226,15 @@ function suggest(p,ex,range,rir){
   }
   if(minR>=hi&&avgRir>=rir-1){
     const nw=roundTo(top+inc,inc>=2?inc:0.5);
-    return {w:nw,last:lastTxt,act:"up",txt:`Hiciste ${hi} o más repeticiones en todas las series con ${fmtW(top)} y con margen. Sube a ${fmtW(nw)} y vuelve a la parte baja del rango (${lo} repeticiones).`};
+    return {w:nw,last:lastTxt,act:"up",txt:`Hiciste ${hi} o más repeticiones en todas las series con ${fmtW(top)} y con margen. Sube a ${fmtW(nw)} en todas las series de trabajo y vuelve a la parte baja del rango (${lo} repeticiones).`};
   }
   if(minR>=hi&&avgRir<rir-1)
-    return {w:top,last:lastTxt,act:"same",txt:`Llegaste al tope del rango con ${fmtW(top)}, pero sin margen (RIR ${nf(avgRir,1)}). Repite el mismo peso hasta que te sobren repeticiones.`};
+    return {w:top,last:lastTxt,act:"same",txt:`Llegaste al tope del rango con ${fmtW(top)}, pero sin margen (RIR ${nf(avgRir,1)}). Repite ese peso en todas las series de trabajo hasta que te sobren repeticiones.`};
   if(minR<lo&&avgRir<=1){
     const nw=roundTo(top*0.93,inc>=2?inc:0.5);
     return {w:nw,last:lastTxt,act:"down",txt:`Te quedaste por debajo de ${lo} repeticiones yendo casi al fallo. Baja a ${fmtW(nw)} para entrenar en el rango correcto; volverás a subir pronto.`};
   }
-  return {w:top,last:lastTxt,act:"same",txt:`Mantén ${fmtW(top)} e intenta sumar una o dos repeticiones por serie. Cuando llegues a ${hi} en todas con margen, subirás peso.`};
+  return {w:top,last:lastTxt,act:"same",txt:`Mantén ${fmtW(top)} en todas las series de trabajo e intenta sumar una o dos repeticiones por serie. Cuando llegues a ${hi} en todas con margen, subirás peso.`};
 }
 
 /* ---- Alternativas ---- */

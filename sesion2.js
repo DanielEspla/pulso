@@ -130,3 +130,46 @@ const _gymHoy2=gymHoy;
 gymHoy=function(p){
   return _gymHoy2(p).replace('<div class="hero">',deloadCard(p)+durCard(p)+'<div class="hero">');
 };
+
+/* ---- 4. Peso de trabajo vs. aproximaciones, explicado en la sesión ---- */
+function lightPrev(p,exId){
+  const h=(G(p).log||[]).filter(l=>l.exs.some(e=>e.ex===exId));if(!h.length)return null;
+  const l=h[h.length-1];const e=l.exs.find(x=>x.ex===exId);
+  const ws=e.sets.filter(s=>!s.warm&&!s.t37&&s.w>0);if(ws.length<3)return null;
+  const top=Math.max(...ws.map(s=>s.w));const light=ws.filter(s=>s.w<top*0.9);
+  /* series más ligeras al principio y subiendo: casi seguro eran aproximaciones */
+  const k=ws.findIndex(s=>s.w>=top*0.9);
+  if(light.length<2||k<2||light.some(s=>ws.indexOf(s)>k))return null;
+  return {id:l.id,date:l.date,top,light};
+}
+function workNote(p,it){
+  if(!it||it.tech==="t37")return "";
+  const ex=EXM[it.ex];if(!ex||!incFor(ex))return "";
+  const sg=suggest(p,ex,[it.lo,it.hi],it.rir);
+  const nWork=it.sets_.filter(s=>!s.warm).length;
+  const wp=typeof warmupPlan==="function"?warmupPlan(p,it,sg):null;
+  const w=sg&&sg.w?nf(sg.w,sg.w%1?1:0)+" kg":"el mismo peso";
+  let ap;
+  if(wp&&wp.sets&&wp.sets.length)ap=`Antes, las aproximaciones del recuadro (${esc(wp.txt)}): son aparte y se apuntan marcando «Serie de aproximación».`;
+  else if(wp)ap="Antes, una o dos series ligeras para buscar el peso, marcadas como «Serie de aproximación».";
+  else if(ex.C)ap="Hoy no hace falta aproximación: ya vienes caliente de un ejercicio parecido. Entras directo.";
+  else ap="Es un ejercicio de aislamiento: sin aproximaciones, entras directo.";
+  const lp=lightPrev(p,it.ex);
+  const fix=lp?`<div class="alert warn" style="margin-top:8px"><span class="dot"></span><div><b>La última vez apuntaste series más ligeras como series de trabajo</b>${lp.light.map(s=>nf(s.w,s.w%1?1:0)+"×"+s.r).join(", ")} el ${fdate(lp.date)}. Si eran aproximaciones, corrígelo: así la app compara bien y no te dice que vas mejor o peor sin motivo.<div style="margin-top:8px"><button class="btn sm" data-a="fixWarm" data-id="${lp.id}" data-ex="${it.ex}">Eran aproximaciones: corregir</button></div></div></div>`:"";
+  return `<div class="small" style="margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.12);line-height:1.45"><b>Cómo se hace:</b> ${w} en las ${it.sets} series de trabajo${nWork?` (llevas ${nWork})`:""}, todas con el mismo peso. ${ap}</div>${fix}`;
+}
+const _viewRunner2=viewRunner;
+viewRunner=function(p){
+  let h=_viewRunner2(p);
+  const d=G(p).draft;const it=d&&d.exs[d.cur];
+  if(!it)return h;
+  const note=workNote(p,it);if(!note)return h;
+  const re=/(<p class="sug [^"]*">[^<]*<\/p>)/;
+  return re.test(h)?h.replace(re,"$1"+note):h;
+};
+A.fixWarm=el=>{
+  const p=P();const l=(G(p).log||[]).find(x=>x.id===el.dataset.id);if(!l)return;
+  const lp=lightPrev(p,el.dataset.ex);if(!lp||lp.id!==l.id)return;
+  const e=l.exs.find(x=>x.ex===el.dataset.ex);e.sets.forEach(s=>{if(lp.light.includes(s))s.warm=true;});
+  UI.rnFor=null;commit();toast("Corregido: esas series cuentan como aproximaciones");
+};
