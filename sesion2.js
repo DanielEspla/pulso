@@ -156,7 +156,7 @@ function workNote(p,it){
   else ap="Es un ejercicio de aislamiento: sin aproximaciones, entras directo.";
   const lp=lightPrev(p,it.ex);
   const fix=lp?`<div class="alert warn" style="margin-top:8px"><span class="dot"></span><div><b>La última vez apuntaste series más ligeras como series de trabajo</b>${lp.light.map(s=>nf(s.w,s.w%1?1:0)+"×"+s.r).join(", ")} el ${fdate(lp.date)}. Si eran aproximaciones, corrígelo: así la app compara bien y no te dice que vas mejor o peor sin motivo.<div style="margin-top:8px"><button class="btn sm" data-a="fixWarm" data-id="${lp.id}" data-ex="${it.ex}">Eran aproximaciones: corregir</button></div></div></div>`:"";
-  return `<div class="small" style="margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.12);line-height:1.45"><b>Cómo se hace:</b> ${w} en las ${it.sets} series de trabajo${nWork?` (llevas ${nWork})`:""}, todas con el mismo peso. ${ap}</div>${fix}`;
+  return `<div class="small wnote" style="margin:6px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(127,127,127,.12);line-height:1.45"><b>Cómo se hace:</b> ${w} en las ${it.sets} series de trabajo${nWork?` (llevas ${nWork})`:""}, todas con el mismo peso. ${ap}</div>${fix}`;
 }
 const _viewRunner2=viewRunner;
 viewRunner=function(p){

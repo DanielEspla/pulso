@@ -1,6 +1,6 @@
 // Construye Afina: afina.html (artifact) y dist/ (web instalable para Cloudflare Pages)
 const fs=require('fs');const path=require('path');
-const SRC=['foods.js','engine.js','mediterranea.js','goals.js','exercises.js','gym.js','learn.js','app.js','gymui.js','entrenoplus.js','plandani.js','salud.js','shop.js','vida.js','pulso.js','logros.js','cambios.js','rutina.js','progdata.js','figuras.js','programas.js','wod.js','fasciawrap.js','tecnicas.js','running.js','reto.js','ia.js','bilbo.js','metodo37.js','sesion2.js','seguro.js','compartir.js','nutri2.js','main.js'];
+const SRC=['foods.js','engine.js','mediterranea.js','goals.js','exercises.js','gym.js','learn.js','app.js','gymui.js','entrenoplus.js','plandani.js','salud.js','shop.js','vida.js','pulso.js','logros.js','cambios.js','rutina.js','progdata.js','figuras.js','programas.js','wod.js','fasciawrap.js','tecnicas.js','running.js','reto.js','ia.js','bilbo.js','metodo37.js','sesion2.js','seguro.js','compartir.js','nutri2.js','mejoras.js','main.js'];
 const js=SRC.map(f=>`/* ${f} */\n`+fs.readFileSync(path.join(__dirname,f),'utf8')).join('\n');
 const css=fs.readFileSync(path.join(__dirname,'style.css'),'utf8');
 const fonts='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap">';
@@ -32,7 +32,7 @@ self.addEventListener("install",e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim();});
 self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWith(fetch(e.request).then(r=>{const cp=r.clone();caches.open(C).then(c=>c.put(e.request,cp)).catch(()=>{});return r;}).catch(()=>caches.match(e.request).then(r=>r||caches.match("index.html"))));});
 `);
-['icon-192.png','icon-512.png'].forEach(f=>{const s=path.join(__dirname,'assets',f);if(fs.existsSync(s))fs.copyFileSync(s,path.join(dist,f));});
+['icon-192.png','icon-512.png','zxing.min.js'].forEach(f=>{const s=path.join(__dirname,'assets',f);if(fs.existsSync(s))fs.copyFileSync(s,path.join(dist,f));});
 /* Web de presentación y privacidad */
 const web=path.join(__dirname,'web');if(fs.existsSync(web)){['web.html','privacidad.html'].forEach(f=>fs.copyFileSync(path.join(web,f),path.join(dist,f)));
   fs.mkdirSync(path.join(dist,'web','img'),{recursive:true});fs.readdirSync(path.join(web,'img')).forEach(f=>fs.copyFileSync(path.join(web,'img',f),path.join(dist,'web','img',f)));}
