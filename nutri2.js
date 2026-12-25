@@ -52,7 +52,7 @@ const STAPLE={
   G:["aove"],N:[]
 };
 let MENU_MISS=null;
-function markFb(arr,role,slot){Object.defineProperty(arr,"_fb",{value:{role,slot},enumerable:false});return arr;}
+function markFb(arr,role,slot){if(!arr._fb)Object.defineProperty(arr,"_fb",{value:{role,slot},enumerable:false,configurable:true});return arr;}
 cands=function(p,role,slot,extra){
   const L=FOODS.filter(f=>f.r===role&&f.s.includes(slot)&&allowed(p,f)&&(!extra||extra(f)));
   if(!soloOn(p))return L;
@@ -308,6 +308,7 @@ viewCompra=function(p){
     :[["all",from?"Desde hoy hasta el domingo":"Toda la semana",""]];
   let pay=0,eat=0;const sums={};SUPERS.forEach(s=>sums[s[0]]=0);
   live.forEach(r=>{const keys=mode==="dos"?["p1","p2"]:["all"];keys.forEach(k=>{const v=r[k];if(!v)return;const c=rowCost(p,r.f,v,S.id);pay+=c.pay;eat+=c.eat;SUPERS.forEach(s=>{sums[s[0]]+=rowCost(p,r.f,v,s[0]).pay;});});});
+  window.__shopPay=pay;window.__shopEat=eat;
   const cheapest=SUPERS.filter(s=>s[0]!=="eci").sort((a,b)=>sums[a[0]]-sums[b[0]])[0];
   const total=live.length;const n=live.filter(r=>got[r.id]).length;
   const fam=famFactor(p);
