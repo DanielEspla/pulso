@@ -318,7 +318,7 @@ viewCompra=function(p){
     <details><summary><span class="sn">${esc(r.f.name)}</span><b class="num">${esc(v.main)}</b>${c.pay?`<span class="num small muted" style="margin-left:8px">${eur(c.pay)}</span>`:""}</summary>
     <div class="sdet">${v.sub.length?`<p>${esc(v.sub.join(" · "))}</p>`:""}<p class="muted">Para: ${esc(r.uses.join(", "))}</p>
     <p class="small">${ps?`${own?"Tu precio":"Precio orientativo"} en ${esc(S.t)}: <b>${eur(ps)}</b> ${r.f.u?"por "+esc(r.f.un):"el kilo"}`:"Sin precio"} <button class="linklike" data-a="precioSet" data-id="${r.f.id}">${own?"Cambiar":"Poner el de mi tienda"}</button></p>
-    <div class="row" style="gap:6px">${r.pantry?`<button class="btn sm" data-a="pantry" data-id="${r.id}">Lo tengo en casa</button>`:""}</div></div></details></li>`;};
+    <div class="row" style="gap:6px;flex-wrap:wrap">${r.pantry?`<button class="btn sm" data-a="pantry" data-id="${r.id}">Lo tengo en casa</button>`:""}<button class="btn sm ghost" data-a="shopBan" data-id="${r.f.id}">No me gusta: quitarlo del menú</button></div></div></details></li>`;};
   return `<div class="head"><div><h1>Compra</h1><p class="sub">${n} de ${total} productos${inPantry.length?` · ${inPantry.length} en tu despensa`:""}</p></div>${weekNav(ws,"menuW")}</div>
   <div class="stack">
   <div class="card stack"><span class="lbl">¿Dónde compras?</span>

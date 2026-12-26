@@ -286,14 +286,21 @@ Object.assign(A,{
   itemDrop:el=>{const p=P();const m=p.menus[UI.menuWeek].days[UI.diaIdx].meals[+el.dataset.m];const ii=+el.dataset.i;
     if(m.items.length<=1){toast("Es lo único de la comida: cámbialo o marca la comida como «Como fuera»");return;}
     const nm=FOOD[m.items[ii].id].name;m.items.splice(ii,1);solveMeal(m.items,m.t);UI.sheet=null;commit();toast(`${nm} quitado. Se ajustan las cantidades del resto.`);},
-  itemBan:el=>{const p=P();const menu=p.menus[UI.menuWeek];const id=menu.days[UI.diaIdx].meals[+el.dataset.m].items[+el.dataset.i].id;const nm=FOOD[id].name;
-    p.prefs=p.prefs||{};p.prefs[id]=-1;
-    const isCur=UI.menuWeek===weekStart(today());const from=isCur?Math.min(UI.diaIdx,(new Date().getDay()+6)%7):0;let n=0;
+  itemBan:el=>{const p=P();const menu=p.menus[UI.menuWeek];const id=menu.days[UI.diaIdx].meals[+el.dataset.m].items[+el.dataset.i].id;
+    const isCur=UI.menuWeek===weekStart(today());banFood(p,menu,id,isCur?Math.min(UI.diaIdx,(new Date().getDay()+6)%7):0);},
+  shopBan:el=>{const p=P();const menu=p.menus[UI.menuWeek];if(!menu)return;const isCur=UI.menuWeek===weekStart(today());
+    if(!confirm(`¿Quitar ${FOOD[el.dataset.id].name} del menú y no volver a ponerlo? Se cambia por un equivalente.`))return;
+    banFood(p,menu,el.dataset.id,isCur?(new Date().getDay()+6)%7:0);}
+});
+function banFood(p,menu,id,from){
+    const nm=FOOD[id].name;p.prefs=p.prefs||{};p.prefs[id]=-1;let n=0;
     menu.days.forEach((d,di)=>{if(di<from)return;d.meals.forEach(m=>{if(m.fuera)return;
       for(let ii=m.items.length-1;ii>=0;ii--){if(m.items[ii].id!==id)continue;
         const alt=alternatives(p,m,ii).sort((a,b)=>((p.prefs[b.id]===1)-(p.prefs[a.id]===1)))[0];
         if(alt)m.items[ii]={id:alt.id,q:0};else if(m.items.length>1)m.items.splice(ii,1);else continue;
         solveMeal(m.items,m.t);n++;}});});
-    delete p.shop[UI.menuWeek];UI.sheet=null;commit();
-    toast(`${nm} descartado${n?`: cambiado en ${n} comida${n>1?"s":""}`:""}. No volverá a salir.`);}
-});
+    /* en la lista de la compra solo se quita su marca; lo que ya habías tachado se queda tachado */
+    Object.keys(p.shop||{}).forEach(k=>{if(k.startsWith(UI.menuWeek)&&p.shop[k]){delete p.shop[k][id];delete p.shop[k][id+"#2"];}});
+    UI.sheet=null;commit();
+    toast(`${nm} descartado${n?`: cambiado en ${n} comida${n>1?"s":""}`:""}. La compra ya está al día.`);
+}
