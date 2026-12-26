@@ -227,7 +227,7 @@ function sheetBarbas(){
 const _viewDietaBB=viewDieta;
 viewDieta=function(p){
   const h=_viewDietaBB(p);
-  const add=bbCard(p)+bbHabCard(p);
+  const add=`<div class="row" style="gap:8px;margin-bottom:14px"><button class="btn wide" style="flex:1" data-a="go" data-v="compra">${ic("cart",'width="18"')} Lista de la compra</button><button class="btn" data-a="go" data-v="cocina">${ic("pot",'width="18"')} Táper</button></div>`+bbCard(p)+bbHabCard(p);
   return h.replace(/(<button class="btn (?:pri )?wide" style="margin-bottom:14px" data-a="dietaOpen">)/,add+"$1");
 };
 const _sheetDietaBB=sheetDieta;
