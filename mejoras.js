@@ -270,3 +270,30 @@ SUB.scanCode=f=>{const c=(f.querySelector("[name=c]")||{}).value||"";scanLookup(
 /* si se cierra la hoja por otro lado, apaga la cámara */
 const _renderR2=render;
 render=function(){const r=_renderR2.apply(this,arguments);try{const v=document.getElementById("scan_v");if(_zxReader&&(UI.sheet!==sheetScan||v!==_zxVideo))scanStop();else if(UI.sheet===sheetScan&&!(UI.scan||{}).prod&&!(UI.scan||{}).noCam&&!(UI.scan||{}).busy&&!_zxReader&&document.getElementById("scan_v"))setTimeout(scanStart,60);}catch(e){}return r;};
+
+/* ---- 5. Quitar un alimento desde la receta ya hecha ----
+   Al tocar un alimento: quitarlo solo de esa comida, o «no me gusta» (se descarta y se sustituye en el resto de la semana). */
+const _sheetSwapR=sheetSwap;
+sheetSwap=function(p,mi,ii){
+  const h=_sheetSwapR(p,mi,ii);
+  const box=`<div class="row" style="gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <button class="btn sm" data-a="itemDrop" data-m="${mi}" data-i="${ii}">Quitar de esta comida</button>
+    <button class="btn sm" data-a="itemBan" data-m="${mi}" data-i="${ii}">No me gusta: quitarlo de toda la semana</button></div>
+    <p class="small muted" style="margin:-4px 0 10px">O cámbialo por uno de estos:</p>`;
+  return h.replace('<p class="small muted" style="margin-bottom:10px">',box+'<p class="small muted" style="margin-bottom:10px">');
+};
+Object.assign(A,{
+  itemDrop:el=>{const p=P();const m=p.menus[UI.menuWeek].days[UI.diaIdx].meals[+el.dataset.m];const ii=+el.dataset.i;
+    if(m.items.length<=1){toast("Es lo único de la comida: cámbialo o marca la comida como «Como fuera»");return;}
+    const nm=FOOD[m.items[ii].id].name;m.items.splice(ii,1);solveMeal(m.items,m.t);UI.sheet=null;commit();toast(`${nm} quitado. Se ajustan las cantidades del resto.`);},
+  itemBan:el=>{const p=P();const menu=p.menus[UI.menuWeek];const id=menu.days[UI.diaIdx].meals[+el.dataset.m].items[+el.dataset.i].id;const nm=FOOD[id].name;
+    p.prefs=p.prefs||{};p.prefs[id]=-1;
+    const isCur=UI.menuWeek===weekStart(today());const from=isCur?Math.min(UI.diaIdx,(new Date().getDay()+6)%7):0;let n=0;
+    menu.days.forEach((d,di)=>{if(di<from)return;d.meals.forEach(m=>{if(m.fuera)return;
+      for(let ii=m.items.length-1;ii>=0;ii--){if(m.items[ii].id!==id)continue;
+        const alt=alternatives(p,m,ii).sort((a,b)=>((p.prefs[b.id]===1)-(p.prefs[a.id]===1)))[0];
+        if(alt)m.items[ii]={id:alt.id,q:0};else if(m.items.length>1)m.items.splice(ii,1);else continue;
+        solveMeal(m.items,m.t);n++;}});});
+    delete p.shop[UI.menuWeek];UI.sheet=null;commit();
+    toast(`${nm} descartado${n?`: cambiado en ${n} comida${n>1?"s":""}`:""}. No volverá a salir.`);}
+});
