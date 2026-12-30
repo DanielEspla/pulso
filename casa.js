@@ -101,7 +101,7 @@ async function casaRemote(code){
     const iv=crypto.getRandomValues(new Uint8Array(12));const {d,z}=await gz(JSON.stringify(c.blob));
     const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,d);
     const w=await fetch("api/sync",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({id,t:Date.now(),iv:b64(iv),z,data:b64(ct)})});
-    if(w.ok){c.remote=true;c.err=null;c.last=Date.now();c.sentSig=sig;}else{c.err="No se ha podido sincronizar la casa.";}
+    if(w.ok){c.remote=true;c.err=null;c.last=Date.now();c.sentSig=sig;}else{c.err=w.status===429?null:"No se ha podido sincronizar la casa.";clearTimeout(_casaT);_casaT=setTimeout(()=>casaRun(true),w.status===429?65000:30000);}
     localStorage.setItem(KEY,JSON.stringify(S));if(ch&&!UI.sheet)render();
   }catch(e){c.err="Sin conexión con la casa. Lo intento luego.";}
   _casaBusy=false;

@@ -1,3 +1,4 @@
+import {limit} from "../../lib/limit.js";
 // Afina: lee un ticket de supermercado (foto o texto del ticket digital) con Workers AI.
 // Usa la misma vinculación Workers AI "AI" que el asistente y la foto del plato.
 const VISION=["@cf/google/gemma-4-26b-a4b-it","@cf/meta/llama-4-scout-17b-16e-instruct","@cf/meta/llama-3.2-11b-vision-instruct"];
@@ -27,6 +28,7 @@ function clean(o){
   return {tienda:String(o.tienda||"").slice(0,40),fecha:/^\d{4}-\d\d-\d\d$/.test(f)?f:null,total:num(o.total,5000),lineas};
 }
 export async function onRequestPost({request,env}){
+  {const lim=await limit(request,[["ticket_m",4,60,1],["ticket_d",25,86400,1],["ia_d",3000,86400,0]]);if(lim)return lim;}
   if(!env||!env.AI)return J({error:"no_ai",msg:"La IA aún no está activada en el servidor."},503);
   const host=new URL(request.url).host;const origin=request.headers.get("Origin");
   if(origin){try{if(new URL(origin).host!==host)return J({error:"origin"},403);}catch(e){return J({error:"origin"},403);}}

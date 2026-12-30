@@ -1,3 +1,4 @@
+import {limit} from "../../lib/limit.js";
 // Afina: estima las calorías de un plato a partir de una foto con Workers AI (modelos con visión).
 // Usa la misma vinculación Workers AI "AI" que el asistente.
 const MODELS=["@cf/google/gemma-4-26b-a4b-it","@cf/meta/llama-4-scout-17b-16e-instruct","@cf/meta/llama-3.2-11b-vision-instruct"];
@@ -23,6 +24,7 @@ function clean(o){
   return {plato:String(o.plato||"Plato").slice(0,80),items,kcal,confianza:["baja","media","alta"].includes(o.confianza)?o.confianza:"media",nota:String(o.nota||"").slice(0,200)};
 }
 export async function onRequestPost({request,env}){
+  {const lim=await limit(request,[["plato_m",6,60,1],["plato_d",40,86400,1],["ia_d",3000,86400,0]]);if(lim)return lim;}
   if(!env||!env.AI)return J({error:"no_ai",msg:"La IA aún no está activada en el servidor."},503);
   const host=new URL(request.url).host;const origin=request.headers.get("Origin");
   if(origin){try{if(new URL(origin).host!==host)return J({error:"origin"},403);}catch(e){return J({error:"origin"},403);}}

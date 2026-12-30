@@ -1,3 +1,4 @@
+import {limit} from "../../lib/limit.js";
 // Asistente de Afina: Cloudflare Pages Function que llama a Workers AI.
 // Necesita una vinculación Workers AI llamada "AI" en el proyecto de Pages.
 const MODELS=["@cf/google/gemma-4-26b-a4b-it","@cf/mistralai/mistral-small-3.1-24b-instruct","@cf/zai-org/glm-4.7-flash","@cf/meta/llama-3.3-70b-instruct-fp8-fast","@cf/meta/llama-3.1-8b-instruct-fp8"];
@@ -15,6 +16,7 @@ function textOf(r){if(!r)return "";if(typeof r==="string")return r;if(typeof r.r
   const c=r.choices&&r.choices[0];if(c){if(c.message&&typeof c.message.content==="string")return c.message.content;if(typeof c.text==="string")return c.text;}
   if(r.result)return textOf(r.result);return "";}
 export async function onRequestPost({request,env}){
+  {const lim=await limit(request,[["coach_m",12,60,1],["coach_d",150,86400,1],["ia_d",3000,86400,0]]);if(lim)return lim;}
   if(!env||!env.AI)return J({error:"no_ai",msg:"El asistente aún no está activado en el servidor."},503);
   const host=new URL(request.url).host;const origin=request.headers.get("Origin");
   if(origin){try{if(new URL(origin).host!==host)return J({error:"origin"},403);}catch(e){return J({error:"origin"},403);}}
