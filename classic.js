@@ -19,7 +19,7 @@ FIXED_WHY.classic=[
   ["Su límite","La pierna se entrena un día a la semana. Si la pierna es prioridad, mejor un plan de 5 días con dos de pierna."]
 ];
 function classicCard(p){
-  const g=G(p);if(!g.setup)return "";if(g.plan&&g.plan.custom)return "";
+  const g=G(p);if(!g.setup)return "";if(g.plan&&g.plan.custom==="classic")return "";
   return `<details class="card"><summary><b>Classic</b><span class="small muted"> · rutina clásica de 4 días en máquinas</span></summary><div class="stack" style="margin-top:10px">
     <p class="small">Espalda y bíceps, pecho-hombro-tríceps, pierna y torso. Mantiene la progresión, los descansos y la descarga de la app. Tu plan actual queda en «Planes anteriores».</p>
     <button class="btn sm pri" style="align-self:flex-start" data-a="classicOn">Usar Classic</button></div></details>`;
