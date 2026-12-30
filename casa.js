@@ -94,12 +94,14 @@ async function casaRemote(code){
     const {id,key}=await syncKeys("CASA"+code);
     const r=await fetch("api/sync?id="+id,{cache:"no-store"});
     if(r.status===503){c.remote=false;c.err="La sincronización entre móviles aún no está activada en el servidor.";_casaBusy=false;return;}
-    if(r.ok){const j=await r.json();try{const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(j.iv)},key,unb64(j.data));const R=JSON.parse(await ungz(new Uint8Array(pt),j.z));if(R&&R.app==="afina-casa")c.blob=casaMerge(casaBlob(c),R);}catch(e){c.err="El código de la casa no es correcto.";_casaBusy=false;return;}}
-    const ch=casaProcess(code);
+    let remoteStr=null;if(r.ok){const j=await r.json();remoteStr=j.data;try{const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb64(j.iv)},key,unb64(j.data));const R=JSON.parse(await ungz(new Uint8Array(pt),j.z));if(R&&R.app==="afina-casa")c.blob=casaMerge(casaBlob(c),R);}catch(e){c.err="El código de la casa no es correcto.";_casaBusy=false;return;}}
+    const before=c.sentSig||"";const ch=casaProcess(code);
+    /* Solo se escribe en el servidor si algo ha cambiado: KV gratis admite 1.000 escrituras al día */
+    const sig=JSON.stringify(c.blob).length+":"+(c.blob.t||0);if(remoteStr&&!ch&&sig===before){c.remote=true;c.err=null;c.last=Date.now();localStorage.setItem(KEY,JSON.stringify(S));_casaBusy=false;return;}
     const iv=crypto.getRandomValues(new Uint8Array(12));const {d,z}=await gz(JSON.stringify(c.blob));
     const ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},key,d);
     const w=await fetch("api/sync",{method:"PUT",headers:{"content-type":"application/json"},body:JSON.stringify({id,t:Date.now(),iv:b64(iv),z,data:b64(ct)})});
-    if(w.ok){c.remote=true;c.err=null;c.last=Date.now();}else{c.err="No se ha podido sincronizar la casa.";}
+    if(w.ok){c.remote=true;c.err=null;c.last=Date.now();c.sentSig=sig;}else{c.err="No se ha podido sincronizar la casa.";}
     localStorage.setItem(KEY,JSON.stringify(S));if(ch&&!UI.sheet)render();
   }catch(e){c.err="Sin conexión con la casa. Lo intento luego.";}
   _casaBusy=false;
