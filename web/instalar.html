@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Instalar Afina en tu móvil</title><meta name="description" content="Cómo poner Afina en la pantalla de inicio de tu iPhone o Android, en un minuto.">
+<meta name="theme-color" content="#0E1713"><link rel="icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-512.png">
+<meta property="og:title" content="Instala Afina en tu móvil"><meta property="og:description" content="Entreno y dieta en una app. Gratis, sin cuentas, en un minuto."><meta property="og:image" content="icon-512.png">
+<style>
+:root{--bg:#0E1713;--card:#16221C;--line:#24352C;--ink:#EEF3EF;--mut:#9DB0A5;--acc:#3DBE82;--acc2:#6FDBA5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+main{max-width:560px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 28px) 20px 60px}
+.top{display:flex;align-items:center;gap:14px}.top img{width:64px;height:64px;border-radius:16px}
+h1{font-family:Georgia,"Times New Roman",serif;font-size:2rem;line-height:1.1;margin:22px 0 8px;letter-spacing:-.01em}
+.sub{color:var(--mut);margin:0 0 22px}
+.tabs{display:flex;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px;margin-bottom:18px}
+.tabs button{flex:1;border:0;background:none;color:var(--mut);font:600 1rem inherit;padding:11px;border-radius:10px;cursor:pointer;font-family:inherit}
+.tabs button.on{background:var(--acc);color:#06150D}
+ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;counter-reset:s}
+li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 16px 60px;position:relative;counter-increment:s}
+li:before{content:counter(s);position:absolute;left:16px;top:16px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#06150D;font-weight:800;display:grid;place-items:center}
+li>b{display:block;font-size:1.05rem;margin-bottom:3px}li>span{color:var(--mut);font-size:.95rem}li>span b{color:var(--ink)}.mock,.mock span{color:#111}
+.ico{display:inline-flex;vertical-align:-6px;width:28px;height:28px;border-radius:8px;background:#fff;color:#0a84ff;align-items:center;justify-content:center;margin:0 3px}
+.ico svg{width:18px;height:18px}.ico.g{color:#202124}
+.mock{margin-top:12px;background:#fff;color:#111;border-radius:12px;padding:10px 12px;font-size:.9rem;display:flex;align-items:center;gap:10px}
+.mock .r{flex:1}.mock em{font-style:normal;color:#0a84ff;font-weight:600}
+.btn{display:block;text-align:center;background:var(--acc);color:#06150D;font-weight:800;text-decoration:none;border-radius:999px;padding:16px;margin:22px 0 10px;border:0;width:100%;font-size:1.05rem;cursor:pointer;font-family:inherit}
+.btn.gh{background:none;color:var(--acc2);border:1px solid var(--line)}
+.note{background:#1B3A2C;border-radius:16px;padding:14px 16px;font-size:.95rem;margin-top:16px}
+.note b{color:var(--acc2)}
+.warn{background:#3a2e12;color:#ffe2a6;border-radius:16px;padding:14px 16px;font-size:.95rem;margin-bottom:16px;display:none}
+small{color:var(--mut)}footer{margin-top:36px;color:var(--mut);font-size:.85rem;text-align:center}footer a{color:var(--mut)}
+[hidden]{display:none!important}
+</style></head><body><main>
+<div class="top"><img src="icon-192.png" alt=""><div><b style="font-size:1.25rem">Afina</b><br><small>Entreno y dieta en una sola app</small></div></div>
+<h1>Instálala en tu móvil en un minuto</h1>
+<p class="sub">No hace falta tienda de apps ni crear cuenta. Se queda en tu pantalla de inicio y se abre como cualquier app.</p>
+<div class="warn" id="inapp">Estás dentro de otra app (WhatsApp, Instagram…). Desde aquí no se puede instalar: toca los tres puntos o el botón de compartir y elige <b>«Abrir en el navegador»</b>, o copia el enlace y pégalo en Safari (iPhone) o Chrome (Android).</div>
+<div class="tabs" role="tablist"><button id="t-ios" role="tab" onclick="show('ios')">iPhone</button><button id="t-and" role="tab" onclick="show('and')">Android</button></div>
+
+<section id="ios">
+<ol>
+<li><b>Ábrela en Safari</b><span>Con el iPhone, abre <b>afina-4ip.pages.dev</b> en Safari. Con otros navegadores también funciona desde iOS 16.4, pero Safari es lo más fácil.</span></li>
+<li><b>Toca Compartir</b><span>El botón <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg></span> está abajo en el centro. En las versiones más nuevas de iOS está dentro del botón de los tres puntos <b>···</b>, abajo a la derecha: tócalo y luego «Compartir».</span></li>
+<li><b>«Añadir a pantalla de inicio»</b><span>Baja un poco en la lista hasta ver <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span> <b>Añadir a pantalla de inicio</b>. Si no sale, toca «Editar acciones» al final y actívala.</span>
+<div class="mock"><span class="ico" style="background:#f2f2f7"><svg viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/></svg></span><span class="r">Añadir a pantalla de inicio</span></div></li>
+<li><b>Toca «Añadir»</b><span>Arriba a la derecha. Si ves «Abrir como app web», déjalo activado.</span>
+<div class="mock"><span class="r">Cancelar</span><b>Añadir a inicio</b><span class="r" style="text-align:right"><em>Añadir</em></span></div></li>
+<li><b>Ábrela desde el icono</b><span>Busca el icono verde de Afina en tu pantalla de inicio. Úsala siempre desde ahí, no desde Safari.</span></li>
+</ol>
+</section>
+
+<section id="and" hidden>
+<button class="btn" id="instBtn" hidden onclick="instalar()">Instalar Afina ahora</button>
+<ol>
+<li><b>Ábrela en Chrome</b><span>Con el móvil, abre <b>afina-4ip.pages.dev</b> en Chrome. Si te sale el botón «Instalar» arriba, tócalo y ya está.</span></li>
+<li><b>Toca el menú</b><span>Los tres puntos <span class="ico g"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></span> arriba a la derecha.</span></li>
+<li><b>«Instalar aplicación» o «Añadir a pantalla de inicio»</b><span>Según el móvil sale una u otra. En Samsung Internet está en el menú de las tres rayas, «Añadir página a», «Pantalla de inicio».</span>
+<div class="mock"><span class="ico g" style="background:#f1f3f4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 8v6M9 11l3 3 3-3"/></svg></span><span class="r">Instalar aplicación</span></div></li>
+<li><b>Confirma con «Instalar»</b><span>En unos segundos aparece el icono de Afina con tus otras apps.</span></li>
+<li><b>Ábrela desde el icono</b><span>Se abre a pantalla completa, como una app normal.</span></li>
+</ol>
+</section>
+
+<a class="btn" href="./">Abrir Afina</a>
+<div class="note"><b>¿Ya la usabas en el navegador?</b> La app del icono empieza vacía, porque el móvil guarda sus datos aparte. Para pasarlos: en el navegador, Más → Copia de seguridad → activa la sincronización y apunta el código; luego, en la app del icono, mete ese código.</div>
+<div class="note"><b>¿Te han invitado a una casa?</b> Una vez dentro: Dieta → Comer en casa → «Unirme a la casa» y escribe el código que te han pasado.</div>
+<footer>Afina no tiene cuentas ni anuncios. Tus datos se quedan en tu móvil. <a href="privacidad.html">Privacidad</a></footer>
+</main>
+<script>
+var ua=navigator.userAgent||"";var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var isAnd=/Android/i.test(ua);
+if(/FBAN|FBAV|Instagram|WhatsApp|Line\/|Telegram|TikTok/i.test(ua))document.getElementById("inapp").style.display="block";
+function show(k){document.getElementById("ios").hidden=k!=="ios";document.getElementById("and").hidden=k!=="and";document.getElementById("t-ios").className=k==="ios"?"on":"";document.getElementById("t-and").className=k==="and"?"on":"";}
+var q=new URLSearchParams(location.search).get("so");show(q==="android"?"and":q==="ios"?"ios":isAnd?"and":"ios");
+var dp=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;document.getElementById("instBtn").hidden=false;});
+function instalar(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;document.getElementById("instBtn").hidden=true;});}
+</script>
+</body></html>

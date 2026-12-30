@@ -1,6 +1,6 @@
 // Construye Afina: afina.html (artifact) y dist/ (web instalable para Cloudflare Pages)
 const fs=require('fs');const path=require('path');
-const SRC=['foods.js','engine.js','mediterranea.js','goals.js','exercises.js','gym.js','learn.js','app.js','gymui.js','entrenoplus.js','plandani.js','salud.js','shop.js','vida.js','pulso.js','logros.js','cambios.js','rutina.js','progdata.js','figuras.js','programas.js','wod.js','fasciawrap.js','tecnicas.js','running.js','reto.js','ia.js','bilbo.js','metodo37.js','sesion2.js','seguro.js','compartir.js','nutri2.js','mejoras.js','barbas.js','barbasent.js','classic.js','musculos.js','wrap.js','productos.js','raciones.js','casa.js','main.js'];
+const SRC=['foods.js','engine.js','mediterranea.js','goals.js','exercises.js','gym.js','learn.js','app.js','gymui.js','entrenoplus.js','plandani.js','salud.js','shop.js','vida.js','pulso.js','logros.js','cambios.js','rutina.js','progdata.js','figuras.js','programas.js','wod.js','fasciawrap.js','tecnicas.js','running.js','reto.js','ia.js','bilbo.js','metodo37.js','sesion2.js','seguro.js','compartir.js','nutri2.js','mejoras.js','barbas.js','barbasent.js','classic.js','musculos.js','wrap.js','productos.js','raciones.js','casa.js','instalar.js','main.js'];
 const js=SRC.map(f=>`/* ${f} */\n`+fs.readFileSync(path.join(__dirname,f),'utf8')).join('\n');
 const css=fs.readFileSync(path.join(__dirname,'style.css'),'utf8');
 const fonts='<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Instrument+Sans:wght@400;500;600;700&display=swap">';
@@ -34,6 +34,6 @@ self.addEventListener("fetch",e=>{if(e.request.method!=="GET")return;e.respondWi
 `);
 ['icon-192.png','icon-512.png','zxing.min.js'].forEach(f=>{const s=path.join(__dirname,'assets',f);if(fs.existsSync(s))fs.copyFileSync(s,path.join(dist,f));});
 /* Web de presentación y privacidad */
-const web=path.join(__dirname,'web');if(fs.existsSync(web)){['web.html','privacidad.html'].forEach(f=>fs.copyFileSync(path.join(web,f),path.join(dist,f)));
+const web=path.join(__dirname,'web');if(fs.existsSync(web)){['web.html','privacidad.html','instalar.html'].forEach(f=>fs.copyFileSync(path.join(web,f),path.join(dist,f)));
   fs.mkdirSync(path.join(dist,'web','img'),{recursive:true});fs.readdirSync(path.join(web,'img')).forEach(f=>fs.copyFileSync(path.join(web,'img',f),path.join(dist,'web','img',f)));}
 console.log('ok',Math.round(js.length/1024)+'KB js');

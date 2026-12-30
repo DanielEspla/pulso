@@ -83,7 +83,7 @@ function wrSlides(p){
     <div class="wr-act"><button class="wr-btn" data-wr="share">Compartir mi año</button><button class="wr-btn ghost" data-wr="again">Verlo otra vez</button><button class="wr-btn ghost" data-wr="close">Cerrar</button></div>`,end:1,D});
   return S;
 }
-function wrShareText(D){return `Mi ${D.y} en Afina 💪\n${D.n} sesiones · ${nf(D.kg/1000,1)} toneladas · ${D.rec} récords${D.topMus[0]?`\nMúsculo del año: ${MUSCLES[D.topMus[0][0]]}`:""}${D.bestM&&D.bestM.n?`\nMejor mes: ${D.bestM.name}`:""}${D.w0&&D.w1?`\nPeso: ${nf(D.w1-D.w0,1)} kg`:""}\nA por ${D.y+1}.`;}
+function wrShareText(D){return `Mi ${D.y} en Afina 💪\n${D.n} sesiones · ${nf(D.kg/1000,1)} toneladas · ${D.rec} récords${D.topMus[0]?`\nMúsculo del año: ${MUSCLES[D.topMus[0][0]]}`:""}${D.bestM&&D.bestM.n?`\nMejor mes: ${D.bestM.name}`:""}${D.w0&&D.w1?`\nPeso: ${nf(D.w1-D.w0,1)} kg`:""}\nA por ${D.y+1}.\nInstala Afina: ${location.origin}/instalar.html`;}
 function wrOpen(){
   const p=P();if(!p)return;const S=wrSlides(p);let i=0,timer=null;
   document.getElementById("wrap")?.remove();

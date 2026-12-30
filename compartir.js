@@ -145,7 +145,7 @@ Object.assign(A,{
   shareDo:async()=>{
     const b=UI.shareBlob;if(!b)return;const file=new File([b],"afina-sesion.png",{type:"image/png"});
     try{
-      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Afina"});return;}
+      if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:"Afina",text:"Entreno con Afina. Si quieres probarla, así se instala en el móvil: "+location.origin+"/instalar.html"});return;}
     }catch(err){if(err&&err.name==="AbortError")return;}
     A.shareSave();
   },
