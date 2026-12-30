@@ -28,10 +28,16 @@ li>b{display:block;font-size:1.05rem;margin-bottom:3px}li>span{color:var(--mut);
 .warn{background:#3a2e12;color:#ffe2a6;border-radius:16px;padding:14px 16px;font-size:.95rem;margin-bottom:16px;display:none}
 small{color:var(--mut)}footer{margin-top:36px;color:var(--mut);font-size:.85rem;text-align:center}footer a{color:var(--mut)}
 [hidden]{display:none!important}
+.inv{background:linear-gradient(135deg,#1f7a55,#0f3d2e);border-radius:20px;padding:18px;margin-bottom:18px}.inv b{font-size:1.15rem}.inv p{margin:6px 0;font-size:.95rem}
+.code{font:800 1.6rem/1 ui-monospace,Menlo,monospace;letter-spacing:.08em;background:rgba(0,0,0,.25);border-radius:12px;padding:14px;text-align:center;margin:12px 0 8px}
+.sm2{padding:12px;margin:0 0 8px}.inv .gh{margin:10px 0 0;color:#fff;border-color:rgba(255,255,255,.35)}
 </style></head><body><main>
 <div class="top"><img src="icon-192.png" alt=""><div><b style="font-size:1.25rem">Afina</b><br><small>Entreno y dieta en una sola app</small></div></div>
 <h1>Instálala en tu móvil en un minuto</h1>
 <p class="sub">No hace falta tienda de apps ni crear cuenta. Se queda en tu pantalla de inicio y se abre como cualquier app.</p>
+<div class="inv" id="inv" hidden><b id="invT">Te han invitado a una casa</b><p>Mismos platos, tu propia ración y una sola lista de la compra. Instala Afina y, al abrirla, toca «Unirme».</p>
+<div class="code" id="invC"></div><button class="btn sm2" onclick="copiar()">Copiar código</button><p class="ios-only"><b>En iPhone:</b> copia el código antes de instalar. La app instalada no ve lo que haces en Safari: dentro, ve a Dieta → Comer en casa → «Pegar código» → «Unirme a la casa».</p>
+<a class="btn gh" id="invGo" href="./">Unirme sin instalar (abrir en el navegador)</a></div>
 <div class="warn" id="inapp">Estás dentro de otra app (WhatsApp, Instagram…). Desde aquí no se puede instalar: toca los tres puntos o el botón de compartir y elige <b>«Abrir en el navegador»</b>, o copia el enlace y pégalo en Safari (iPhone) o Chrome (Android).</div>
 <div class="tabs" role="tablist"><button id="t-ios" role="tab" onclick="show('ios')">iPhone</button><button id="t-and" role="tab" onclick="show('and')">Android</button></div>
 
@@ -67,6 +73,11 @@ small{color:var(--mut)}footer{margin-top:36px;color:var(--mut);font-size:.85rem;
 <script>
 var ua=navigator.userAgent||"";var isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);var isAnd=/Android/i.test(ua);
 if(/FBAN|FBAV|Instagram|WhatsApp|Line\/|Telegram|TikTok/i.test(ua))document.getElementById("inapp").style.display="block";
+var qs=new URLSearchParams(location.search);var ic=qs.get("casa"),inn=qs.get("n");
+if(ic){document.getElementById("inv").hidden=false;document.getElementById("invC").textContent=ic;if(inn)document.getElementById("invT").textContent=inn+" te invita a su casa";
+  document.getElementById("invGo").href="./?casa="+encodeURIComponent(ic)+(inn?"&n="+encodeURIComponent(inn):"");document.querySelectorAll(".ios-only").forEach(function(e){e.hidden=!isIOS;});
+  try{localStorage.setItem("afina_casa_inv",JSON.stringify({code:ic,n:inn||"",t:Date.now()}));}catch(e){}}
+function copiar(){var c=document.getElementById("invC").textContent;if(navigator.clipboard)navigator.clipboard.writeText(c).then(function(){alert("Código copiado");});}
 function show(k){document.getElementById("ios").hidden=k!=="ios";document.getElementById("and").hidden=k!=="and";document.getElementById("t-ios").className=k==="ios"?"on":"";document.getElementById("t-and").className=k==="and"?"on":"";}
 var q=new URLSearchParams(location.search).get("so");show(q==="android"?"and":q==="ios"?"ios":isAnd?"and":"ios");
 var dp=null;window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;document.getElementById("instBtn").hidden=false;});
