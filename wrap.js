@@ -3,7 +3,7 @@
 const WR_MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const WR_BG=["#0f3d2e,#1f7a55","#3b1d5c,#8e3b8f","#5c1d1d,#c2492f","#12355b,#2f7fc2","#4a3b0f,#c29a2f","#1d4a4a,#2fb0a3","#2b2b2b,#5a5a5a"];
 function wrYear(){const t=today();const y=+t.slice(0,4);return t.slice(5,7)==="12"?y:y-1;}
-function wrShow(){const t=today().slice(5);return t>="12-01"||t<="01-31";}
+function wrShow(){const t=today().slice(5);return t>="12-01"||t<="01-02";}
 function wrData(p,y){
   const ys=String(y);const inY=d=>d&&d.slice(0,4)===ys;
   const ses=lgSessions(p).filter(s=>inY(s.date));
@@ -102,7 +102,7 @@ function wrOpen(){
 }
 A.wrapOpen=()=>wrOpen();
 function wrCard(p){if(!wrShow())return "";const y=wrYear();const seen=(p.wrapSeen||{})[y];
-  return `<button class="wr-card" data-a="wrapOpen"><span class="wr-ck">${seen?"Vuelve a verlo":"Nuevo"}</span><b>Tu ${y} en Afina</b><span>Tu año mes a mes: sesiones, récords, tu músculo del año y más.</span></button>`;}
+  return `<button class="wr-card" data-a="wrapOpen"><span class="wr-ck">${seen?"Vuelve a verlo":"Nuevo"}</span><b>Tu ${y} en Afina</b><span>Tu año mes a mes: sesiones, récords, tu músculo del año y más. Disponible aquí hasta el 2 de enero.</span></button>`;}
 const _viewInicioWR=viewInicio;
 viewInicio=function(p){const h=_viewInicioWR(p);const c=wrCard(p);if(!c)return h;const i=h.indexOf('<div class="stack">');return i>=0?h.slice(0,i+19)+c+h.slice(i+19):c+h;};
 const _viewLogrosWR=viewLogros;
