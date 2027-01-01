@@ -1,17 +1,17 @@
 /* Plan fijo «Classic»: rutina clásica de culturismo de 4 días, casi todo en máquinas y poleas.
    Parte de la rutina que mandó un cliente, corregida: bisagra de cadera en pierna, espalda y pecho equilibrados,
    sin elevación frontal (el hombro delantero ya trabaja en los press) y con abdomen. */
-FIXED_PLANS.classic={name:"Classic · 4 días",v:1,mesoLen:6,dias:4,
+FIXED_PLANS.classic={name:"Classic · 4 días",v:2,mesoLen:6,dias:4,
   sessions:[
     ["Espalda y bíceps",[["jalon",4,1],["remo_polea_baja",4],["remo_maquina",3],["contractora_inversa",3],["curl_inclinado",3],["curl_martillo",2],["curl_polea",2],["elev_piernas_colgado",3]]],
     ["Pecho, hombro y tríceps",[["press_pecho_maquina",4,1],["fondos",3],["cruce_poleas",3],["elev_lat_mancuernas",4],["jalon_triceps_cuerda",3],["ext_triceps_polea_cabeza",3]]],
-    ["Pierna",[["hack",4,1],["prensa_inclinada",3],["peso_muerto_rumano",3],["ext_cuadriceps",3],["curl_femoral_tumbado",3],["aductora",2],["gemelo_sentado",4],["crunch_polea",3]]],
+    ["Pierna",[["hack",4,1],["prensa_inclinada",3],["sentadilla_polea",3],["peso_muerto_rumano",3],["ext_cuadriceps",3],["curl_femoral_tumbado",3],["aductora",2],["gemelo_sentado",4],["crunch_polea",3]]],
     ["Torso",[["press_smith_hombro",3,1],["press_smith_inclinado",3],["contractora",3],["remo_t",3],["elev_lat_polea",3],["jalon_triceps_barra",2],["curl_martillo",2]]]
   ]};
 FIXED_WHY.classic=[
   ["Qué es","Rutina clásica de culturismo en 4 días: espalda y bíceps, empuje, pierna y torso. Casi todo en máquinas y poleas, así que es segura y fácil de aprender."],
   ["Qué se ha corregido","Se añade peso muerto rumano para el femoral y el glúteo, que en la original no tenían bisagra de cadera. Baja el remo de un solo día (8 series seguidas era mucho) y sube el pecho. Fuera la elevación frontal: el hombro delantero ya trabaja en todos los press. Se añade abdomen."],
-  ["Volumen","Pecho 16 series a la semana, espalda 14 más 3 de hombro posterior, hombro lateral 7, bíceps 9 y tríceps 8 directas (más el trabajo de los press y remos); cuádriceps 10 y femoral 6, más el glúteo del rumano y el hack."],
+  ["Volumen","Pecho 16 series a la semana, espalda 14 más 3 de hombro posterior, hombro lateral 7, bíceps 9 y tríceps 8 directas (más el trabajo de los press y remos); cuádriceps 13 y femoral 6, más el glúteo del rumano y el hack."],
   ["Intensidad","Deja 1-2 repeticiones en la recámara en casi todas las series; en la última de los aislamientos puedes acercarte al fallo. La app te lo marca serie a serie."],
   ["Progresión","Cada ejercicio tiene su rango. Cuando llegas al tope con buena técnica, sube el peso; si no llegas, mantén e intenta sumar una repetición. La app compara con la sesión anterior y te dice qué hacer."],
   ["Descansos","2-3 minutos en el primer ejercicio de cada día y en el hack; 1,5-2 en el resto de compuestos; 1-1,5 en aislamientos."],
