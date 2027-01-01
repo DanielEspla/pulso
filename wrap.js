@@ -2,7 +2,7 @@
    Todo sale de los datos que ya guarda la app. Solo se enseña lo que hay: si no usas la dieta, no sale la dieta. */
 const WR_MES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const WR_BG=["#0f3d2e,#1f7a55","#3b1d5c,#8e3b8f","#5c1d1d,#c2492f","#12355b,#2f7fc2","#4a3b0f,#c29a2f","#1d4a4a,#2fb0a3","#2b2b2b,#5a5a5a"];
-function wrYear(){const t=today();const y=+t.slice(0,4);return t.slice(5)<"01-16"?y-1:y;}
+function wrYear(){const t=today();const y=+t.slice(0,4);return t.slice(5,7)==="12"?y:y-1;}
 function wrShow(){const t=today().slice(5);return t>="12-01"||t<="01-31";}
 function wrData(p,y){
   const ys=String(y);const inY=d=>d&&d.slice(0,4)===ys;
